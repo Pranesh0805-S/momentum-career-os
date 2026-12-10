@@ -8,62 +8,69 @@
   <title>Momentum — Personal Career OS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="glass-tokens.css" />
-  <link rel="stylesheet" href="liquid-glass.css" />
+  <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="page-refinements.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta property="og:title" content="Momentum — Personal Career OS" />
+  <meta property="og:description" content="A focused workspace for learning, building and moving your career forward." />
 </head>
 <body>
-  <canvas id="cursorShaderCanvas" class="cursor-shader-canvas" aria-hidden="true"></canvas>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="Momentum home">
         <span class="brand-mark">m.</span>
         <span><strong>momentum</strong><small>PERSONAL CAREER OS</small></span>
       </a>
-      <div class="side-label">WORKSPACE</div>
-      <nav class="nav-list" aria-label="Main navigation">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
-        <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span> Daily planner</button>
-        <button class="nav-item" data-view="roadmap"><span class="nav-icon">⌁</span> 8-week roadmap</button>
-        <button class="nav-item" data-view="learning"><span class="nav-icon">▤</span> Learning tracker</button>
-        <button class="nav-item" data-view="projects"><span class="nav-icon">⌘</span> Projects & GitHub</button>
-        <button class="nav-item" data-view="leetcode"><span class="nav-icon">⌗</span> DSA practice</button>
-        <button class="nav-item" data-view="jobs"><span class="nav-icon">↗</span> Job pipeline</button>
-        <button class="nav-item" data-view="review"><span class="nav-icon">◷</span> Weekly review</button>
-      </nav>
+      <div class="nav-group"><span class="nav-group-label">Plan</span>
+        <button class="nav-item active" data-view="overview" title="Overview" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+        <button class="nav-item" data-view="planner" title="Daily planner"><i data-lucide="calendar-days"></i><span>Daily planner</span></button>
+        <button class="nav-item" data-view="roadmap" title="8-week roadmap"><i data-lucide="route"></i><span>8-week roadmap</span></button>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Grow</span>
+        <button class="nav-item" data-view="learning" title="Learning tracker"><i data-lucide="graduation-cap"></i><span>Learning tracker</span></button>
+        <button class="nav-item" data-view="leetcode" title="DSA practice"><i data-lucide="braces"></i><span>DSA practice</span></button>
+        <button class="nav-item" data-view="projects" title="Projects & GitHub"><i data-lucide="folder-git-2"></i><span>Projects & GitHub</span></button>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Career</span>
+        <button class="nav-item" data-view="jobs" title="Job pipeline"><i data-lucide="briefcase-business"></i><span>Job pipeline</span></button>
+        <button class="nav-item" data-view="review" title="Weekly review"><i data-lucide="chart-no-axes-combined"></i><span>Weekly review</span></button>
+      </div>
       <div class="sidebar-bottom">
-        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Local-first workspace</strong><small>Saved on this device only</small></div></div>
-        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings & backup</button>
-        <div class="profile-mini"><div class="avatar">PS</div><div><strong>Pranesh</strong><small>8-week focus · Dec 11</small></div></div>
+        <button class="local-status" type="button" title="Your progress is stored in this browser"><span class="privacy-dot"></span><span>Saved locally</span><small id="backupStatus">Last backup: never</small><i data-lucide="info"></i></button>
+        <button class="nav-item" data-view="settings" title="Settings & backup"><i data-lucide="settings-2"></i><span>Settings & backup</span></button>
+        <button class="profile-menu" id="profileMenu" aria-label="Open profile menu"><span class="avatar">PS</span><span class="profile-copy"><strong>Pranesh</strong><small>Personal workspace</small></span><i data-lucide="chevron-up-down"></i></button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false">☰</button>
-        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
-        <div class="top-actions"><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task">＋</button></div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
+        <div class="top-title"><strong id="crumb">Overview</strong><span id="pageSubtitle">Your progress, in one place.</span></div>
+        <div class="top-actions"><button class="command-trigger" id="commandTrigger"><i data-lucide="search"></i><span>Search anything</span><kbd>Ctrl K</kbd></button><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task" aria-label="Add a task"><i data-lucide="plus"></i></button></div>
       </header>
 
       <section class="view active" id="view-overview">
         <section class="command-hero liquid-glass-card">
           <div class="command-copy"><div class="hero-overline"><span class="live-signal"></span> PERSONAL CAREER OS <span class="hero-divider">/</span> YOUR NORTH STAR</div>
-            <h1>Make today count<span>.</span></h1><p class="command-north-star">Become a stronger engineer. Build proof. Find the right role.</p>
+            <p class="greeting-line" id="greetingLine">Good evening, Pranesh</p><h1>Make today count</h1><p class="command-north-star">Become a stronger engineer. Build proof. Find the right role.</p>
             <div class="programme-track"><div class="programme-track-meta"><span>8-WEEK PROGRAMME</span><strong id="weekChip"><span class="chip-dot"></span> WEEK 01 · FOUNDATION</strong></div><div class="programme-track-rail"><i id="programmeProgress"></i></div></div>
-          </div><div class="command-day"><span id="overviewDateLabel">DAY 01 · 11 DEC 2026</span><strong id="programmeStartDate">11 <small>DEC 2026</small></strong><span class="day-caption">DAY OF THE PROGRAMME</span></div>
+          </div><div class="command-day"><span id="overviewDateLabel">DAY 01 · 11 DEC 2026</span><div class="day-ring" id="dayRing"><strong id="dayCount">1</strong><small>OF 56 DAYS</small></div></div>
         </section>
 
         <div class="stat-grid metric-strip">
-          <article class="stat-card"><div class="stat-top"><span>Weekly focus</span><span class="stat-icon blue">◷</span></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><span class="stat-icon green">✓</span></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted">Across your active plan</small></article>
-          <article class="stat-card"><div class="stat-top"><span>DSA solved</span><span class="stat-icon amber">⌗</span></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 40 in eight weeks</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Applications</span><span class="stat-icon violet">↗</span></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Target: quality over volume</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="review"><div class="stat-top"><span>Weekly focus</span><i data-lucide="clock-3"></i></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="planner"><div class="stat-top"><span>Tasks completed</span><i data-lucide="check-circle-2"></i></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted" id="tasksStatHint">Across your active plan</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="leetcode"><div class="stat-top"><span>DSA solved</span><i data-lucide="braces"></i></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 40 in eight weeks</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="jobs"><div class="stat-top"><span>Applications</span><i data-lucide="send"></i></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Target: quality over volume</small></article>
         </div>
 
         <div class="content-grid execution-grid">
           <section class="panel today-panel">
-            <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner ↗</button></div>
+            <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner <i data-lucide="arrow-right"></i></button></div>
             <div id="todayTasks" class="task-list"></div>
           </section>
           <aside class="focus-stack"><section class="panel focus-panel">
@@ -71,33 +78,33 @@
             <div class="focus-project"><div class="project-symbol">AG</div><div><strong>Agent Guard</strong><small>AI security · benchmark & evaluation</small></div></div>
             <p class="focus-copy">Complete the independent evaluation and report both blocked attacks and harmless tasks correctly. A trustworthy result is more valuable than a flashy claim.</p>
             <div class="focus-footer"><span>Project milestone</span><strong>Week 1 assessment</strong></div>
-            <button class="secondary-button full" data-goto="projects">View project priorities ↗</button>
-          </section><section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">KEEP IT REAL</span><h2>Daily check-in</h2></div></div><p class="muted checkin-copy">Record what actually happened. Partial progress counts; unfinished tasks can move forward.</p><button class="primary-button full" data-goto="review">Log daily progress</button></section></aside>
+            <button class="secondary-button full" data-goto="projects">View project priorities <i data-lucide="arrow-right"></i></button>
+          </section><section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">KEEP IT REAL</span><h2>Daily check-in</h2></div></div><p class="muted checkin-copy">Record what actually happened. Partial progress counts; unfinished tasks can move forward.</p></section></aside>
         </div>
         <div class="bottom-grid overview-lower-grid">
-          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">Full roadmap ↗</button></div><div class="week-rhythm" id="weekRhythm"></div></section>
-          
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">View roadmap <i data-lucide="arrow-right"></i></button></div><div class="week-rhythm" id="weekRhythm"></div></section>
+          <section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">DAILY CHECK-IN</span><h2>Close the loop</h2></div></div><p class="muted checkin-copy">Capture what moved forward, what got in the way, and how much focus you invested.</p><button class="primary-button" data-goto="review">Save check-in <i data-lucide="arrow-right"></i></button></section>
         </div>
       </section>
 
       <section class="view" id="view-planner">
-        <div class="page-heading compact"><div><div class="eyebrow" id="plannerDateLabel">DAILY PLAN</div><h1>Daily planner<span>.</span></h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">＋ Add task</button></div>
-        <div class="planner-summary"><div><small>YOUR SELECTED DAY</small><strong id="selectedDateText">Today</strong><span id="selectedTaskSummary">Plan a focused day, one task at a time.</span></div><div class="summary-hours"><strong id="plannedTaskCount">0</strong><small>TASKS PLANNED</small></div></div><div class="date-toolbar"><button class="secondary-button" id="datePrev" aria-label="Previous day">←</button><button class="secondary-button" id="dateToday">Today</button><input type="date" id="selectedDate" aria-label="Choose planner date"><button class="secondary-button" id="dateNext" aria-label="Next day">→</button></div>
+        <div class="page-heading compact"><div><div class="eyebrow" id="plannerDateLabel">DAILY PLAN</div><h1>Daily planner</h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">Add task <kbd class="shortcut-hint">N</kbd></button></div>
+        <div class="planner-summary"><div><small>YOUR SELECTED DAY</small><strong id="selectedDateText">Today</strong><span id="selectedTaskSummary">Plan a focused day, one task at a time.</span></div><div class="summary-hours"><strong id="plannedTaskCount">0</strong><small>TASKS PLANNED</small></div></div><div class="date-toolbar"><button class="secondary-button" id="datePrev" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="secondary-button" id="dateToday">Today</button><input type="date" id="selectedDate" aria-label="Choose planner date"><button class="secondary-button" id="dateNext" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div>
         <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><div><span class="eyebrow">FOCUS BLOCKS</span><h2>Schedule</h2></div><span class="muted">Select a date above</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel"><span class="eyebrow">SUCCESS LOOKS LIKE</span><h2>Five tangible outputs</h2><ol><li>Course curriculum reviewed and first lesson started.</li><li>One C++ DSA problem attempted.</li><li>Three repositories assessed.</li><li>Two suitable job opportunities reviewed.</li><li>One DevMate milestone written down.</li></ol><div class="note-box">Don't rush through tasks just to tick boxes. Record honest progress.</div></aside></div>
       </section>
 
       <section class="view" id="view-roadmap">
-        <div class="page-heading compact"><div><div class="eyebrow">DEC 11, 2026 — FEB 04, 2027</div><h1>Eight-week roadmap<span>.</span></h1><p class="subheading">One coherent progression. Weekly outcomes matter more than a crowded calendar.</p></div></div>
+        <div class="page-heading compact"><div><div class="eyebrow">DEC 11, 2026 — FEB 04, 2027</div><h1>8-week roadmap</h1><p class="subheading">One coherent progression. Weekly outcomes matter more than a crowded calendar.</p></div></div>
         <div class="roadmap-list" id="roadmapList"></div>
       </section>
 
       <section class="view" id="view-learning">
-        <div class="page-heading compact"><div><div class="eyebrow">COURSES & TECHNICAL EXPLORATION</div><h1>Learning tracker<span>.</span></h1><p class="subheading">Learn a concept, implement it, then record what you can explain independently.</p></div><button class="primary-button" id="addLearningBtn">＋ Add learning item</button></div>
+        <div class="page-heading compact"><div><div class="eyebrow">COURSES & TECHNICAL EXPLORATION</div><h1>Learning tracker</h1><p class="subheading">Learn a concept, implement it, then record what you can explain independently.</p></div><button class="primary-button" id="addLearningBtn">Add learning item</button></div>
         <div class="learning-grid" id="learningGrid"></div>
         <section class="panel lh-bridge-panel">
           <div class="panel-heading"><div><span class="eyebrow">CONNECTED LEARNING ENVIRONMENT</span><h2>LearnHarness bridge</h2><p class="muted">Bring your teaching sessions and knowledge graph into Momentum. Imports are additive and never overwrite course progress.</p></div><span class="status-tag" id="lhSyncStatus">NOT CONNECTED</span></div>
           <div class="lh-bridge-actions">
-            <button class="primary-button" id="exportLearningPlan">Export learning plan ↗</button>
+            <button class="primary-button" id="exportLearningPlan">Export learning plan</button>
             <button class="secondary-button" id="importLearnHarness">Import LearnHarness progress</button>
             <input type="file" id="learnHarnessFile" accept="application/json,.json" hidden>
           </div>
@@ -109,45 +116,47 @@
       </section>
 
       <section class="view" id="view-projects">
-        <div class="page-heading compact"><div><div class="eyebrow">BUILD · TEST · DOCUMENT · SHIP</div><h1>Projects & GitHub<span>.</span></h1><p class="subheading">Improve the work you already have before adding another repository.</p></div></div>
-        <div class="project-callout"><strong>Portfolio rule</strong><span>Every active project needs one measurable next milestone, not a vague “keep improving”.</span></div>
+        <div class="page-heading compact"><div><div class="eyebrow">BUILD · TEST · DOCUMENT · SHIP</div><h1>Projects & GitHub</h1><p class="subheading">Improve the work you already have before adding another repository.</p></div></div>
+        <div class="project-callout" role="note"><strong>Portfolio rule</strong><span>Every active project needs one measurable next milestone, not a vague “keep improving”.</span></div>
         <div class="project-grid" id="projectGrid"></div>
       </section>
 
       <section class="view" id="view-leetcode">
-        <div class="page-heading compact"><div><div class="eyebrow">C++ · PROGRESSIVE DSA</div><h1>Problem-solving practice<span>.</span></h1><p class="subheading">Start with patterns. Build the habit of explaining your approach before coding.</p></div><button class="primary-button" id="addProblemBtn">＋ Log problem</button></div>
+        <div class="page-heading compact"><div><div class="eyebrow">C++ · PROGRESSIVE DSA</div><h1>DSA practice</h1><p class="subheading">Start with patterns. Build the habit of explaining your approach before coding.</p></div><button class="primary-button" id="addProblemBtn">Log problem</button></div>
         <div class="dsa-overview"><div><small>PROBLEMS SOLVED</small><strong id="dsaCountLarge">0</strong><span>Target: 40 over eight weeks</span></div><div class="dsa-progress"><div class="progress-track"><i id="dsaLargeBar"></i></div><small id="dsaPercent">0% of target</small></div><div class="dsa-language">C++ <small>PRIMARY LANGUAGE</small></div></div>
-        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th><th></th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
-        <div class="panel concept-panel"><span class="eyebrow">CURRENT CONCEPT</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum ↗</a></div>
+        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th><th>Actions</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
+        <div class="panel concept-panel"><span class="eyebrow">NEXT UP</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum <i data-lucide="external-link"></i></a></div>
       </section>
 
       <section class="view" id="view-jobs">
-        <div class="page-heading compact"><div><div class="eyebrow">TARGETED APPLICATIONS</div><h1>Job pipeline<span>.</span></h1><p class="subheading">A small number of well-matched applications beats random volume.</p></div><button class="primary-button" id="addJobBtn">＋ Add opportunity</button></div>
+        <div class="page-heading compact"><div><div class="eyebrow">TARGETED APPLICATIONS</div><h1>Job pipeline</h1><p class="subheading">A small number of well-matched applications beats random volume.</p></div><button class="primary-button" id="addJobBtn">Add opportunity</button></div>
         <div class="job-stats" id="jobStats"></div>
         <div class="panel"><div class="panel-heading"><h2>Applications & opportunities</h2><span class="muted">Keep the original job link and status current.</span></div><div class="table-wrap"><table><thead><tr><th>Role / company</th><th>Location</th><th>Fit</th><th>Status</th><th>Next action</th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
         <div class="target-roles"><span class="eyebrow">ROLE TRACKS</span><div><strong>Software & backend</strong><small>Software Developer · Backend · Full-stack</small></div><div><strong>AI & data</strong><small>AI / LLM Engineer · Python · Data Analyst</small></div><div><strong>Quality engineering</strong><small>Software Testing · QA Engineer</small></div></div>
       </section>
 
       <section class="view" id="view-review">
-        <div class="page-heading compact"><div><div class="eyebrow">REFLECT · ADJUST · CONTINUE</div><h1>Weekly review<span>.</span></h1><p class="subheading">Review evidence, not intentions. A missed day is a scheduling signal, not a failure.</p></div></div>
-        <div class="review-grid"><div class="panel"><span class="eyebrow">WEEKLY SCORECARD</span><h2>What moved forward?</h2><div id="reviewMetrics"></div></div><div class="panel"><span class="eyebrow">DAILY CHECK-IN</span><h2>Record your day</h2><label for="reflection">What did you complete, partially complete, or learn?</label><textarea id="reflection" rows="6" placeholder="Be specific. Include links, problem names, lesson numbers or blockers."></textarea><label for="hoursInput">Focused hours today</label><input id="hoursInput" type="number" min="0" max="16" step="0.25" placeholder="e.g. 6.5"><button class="primary-button full" id="saveReflection">Save check-in</button><p class="muted tiny" id="savedNote"></p></div></div>
+        <div class="page-heading compact"><div><div class="eyebrow">REFLECT · ADJUST · CONTINUE</div><h1>Weekly review</h1><p class="subheading">Review evidence, not intentions. A missed day is a scheduling signal, not a failure.</p></div></div>
+        <div class="review-grid"><div class="panel"><span class="eyebrow">WEEKLY SCORECARD</span><h2>What moved forward?</h2><div id="reviewMetrics"></div></div><div class="panel"><span class="eyebrow">DAILY CHECK-IN</span><h2>Record your day</h2><label for="reflection">What did you complete, partially complete, or learn?</label><textarea id="reflection" rows="6" placeholder="Be specific. Include links, problem names, lesson numbers or blockers."></textarea><label for="hoursInput">Focused hours today</label><input id="hoursInput" type="number" min="0" max="16" step="0.25" placeholder="e.g. 6.5"><label for="reviewMood">How did today feel?</label><select id="reviewMood"><option value="">Choose a mood</option><option>Focused</option><option>Steady</option><option>Distracted</option><option>Low energy</option></select><label for="reviewWins">Wins and blockers</label><textarea id="reviewWins" rows="3" placeholder="What went well? What slowed you down?"></textarea><button class="primary-button full" id="saveReflection">Save check-in</button><p class="muted tiny" id="savedNote"></p></div></div>
         <div class="panel review-history"><div class="panel-heading"><h2>Recent check-ins</h2></div><div id="reflectionHistory"></div></div>
       </section>
 
       <section class="view" id="view-settings">
-        <div class="page-heading compact"><div><div class="eyebrow">YOUR DATA · YOUR CONTROL</div><h1>Settings & backup<span>.</span></h1><p class="subheading">Momentum stores your progress locally in this browser. Back it up when you switch devices.</p></div></div>
-        <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">↓ Export backup</button><label class="file-button">↑ Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>11 Dec 2026</strong></div><div class="setting-row"><span>Working window</span><strong>9:00 AM – 6:00 PM</strong></div><div class="setting-row"><span>Daily focus target</span><strong>7–8 hours</strong></div><div class="setting-row"><span>LeetCode language</span><strong>C++</strong></div><div class="setting-row"><span>Review day</span><strong>Sunday</strong></div></div></div>
+        <div class="page-heading compact"><div><div class="eyebrow">YOUR DATA · YOUR CONTROL</div><h1>Settings & backup</h1><p class="subheading">Momentum stores your progress locally in this browser. Back it up when you switch devices.</p></div></div>
+        <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted" id="backupReminder">Last export: never. Export a backup before switching devices.</p><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">Export backup</button><button class="secondary-button full" id="loadDemoData">Load sample workspace</button><label class="file-button"><i data-lucide="upload"></i> Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>11 Dec 2026</strong></div><div class="setting-row"><span>Working window</span><strong>9:00 AM – 6:00 PM</strong></div><div class="setting-row"><span>Daily focus target</span><strong>7–8 hours</strong></div><div class="setting-row"><span>LeetCode language</span><strong>C++</strong></div><div class="setting-row"><span>Review day</span><strong>Sunday</strong></div></div></div>
         <div class="panel danger-panel"><h2>Reset local data</h2><p class="muted" id="resetWarning">This removes the saved progress from this browser. Export a backup first.</p><button class="danger-button" id="resetData">Reset progress</button></div>
       </section>
       <footer class="footer"><span>Momentum <b>·</b> Personal Career OS</span><span>Progress over noise.</span></footer>
     </main>
   </div>
+  <nav class="mobile-tabs" aria-label="Quick navigation"><button data-view="overview" class="active" aria-label="Overview"><i data-lucide="house"></i><span>Home</span></button><button data-view="planner" aria-label="Planner"><i data-lucide="calendar-days"></i><span>Plan</span></button><button data-view="learning" aria-label="Learning"><i data-lucide="graduation-cap"></i><span>Learn</span></button><button data-view="jobs" aria-label="Jobs"><i data-lucide="briefcase-business"></i><span>Career</span></button><button id="mobileMore" aria-label="More pages"><i data-lucide="ellipsis"></i><span>More</span></button></nav><div class="more-sheet" id="moreSheet"><button data-view="roadmap">8-week roadmap</button><button data-view="projects">Projects & GitHub</button><button data-view="leetcode">DSA practice</button><button data-view="review">Weekly review</button><button data-view="settings">Settings & backup</button></div>
   <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close navigation"></button>
 
-  <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
-  <div class="toast" id="toast" role="status"></div>
+  <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close"><i data-lucide="x"></i></button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div><section class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-label="Command palette"><div class="palette-panel"><div class="palette-search"><i data-lucide="search"></i><input id="paletteInput" placeholder="Jump to a page or run an action…" autocomplete="off"><kbd>ESC</kbd></div><div class="palette-results" id="paletteResults"></div><div class="palette-footer"><span>Arrow keys to navigate</span><span>Enter to select</span><span>Esc Close</span></div></div></section>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="app.js"></script>
-  <script src="kinetic-motion.js"></script>
-  <script src="spatial-motion.js"></script>
+  <script src="productivity-ui.js"></script>
+  <script src="section-enhancements.js"></script>
 </body>
 </html>
