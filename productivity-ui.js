@@ -5,12 +5,13 @@
  const prefersLight=matchMedia('(prefers-color-scheme: light)').matches;
  const storedTheme=localStorage.getItem('momentum-theme');
  root.dataset.theme=storedTheme||(prefersLight?'light':'dark');
- function icons(){if(window.lucide?.createIcons)window.lucide.createIcons({attrs:{'stroke-width':1.75}})}
+ let iconFrame=0;
+ function icons(){if(iconFrame)return;iconFrame=requestAnimationFrame(()=>{iconFrame=0;window.lucide?.createIcons?.({attrs:{'stroke-width':1.75}})})}
  function setTheme(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('momentum-theme',root.dataset.theme);icons()}
  $('#themeToggle')?.addEventListener('click',setTheme);
  $('#sidebarToggle')?.addEventListener('click',()=>{
   const collapsed=sidebar.classList.toggle('is-collapsed');localStorage.setItem('momentum-sidebar-collapsed',collapsed?'1':'0');
-  const icon=$('#sidebarToggle i');if(icon)icon.setAttribute('data-lucide',collapsed?'panel-left-open':'panel-left-close');$('#sidebarToggle')?.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');icons();
+  window.lucide?.setIcon?.($('#sidebarToggle'),collapsed?'panel-left-open':'panel-left-close');$('#sidebarToggle')?.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');icons();
  });
  if(localStorage.getItem('momentum-sidebar-collapsed')==='1'){sidebar?.classList.add('is-collapsed');$('#sidebarToggle i')?.setAttribute('data-lucide','panel-left-open')}
  const pageNames={overview:'Overview',planner:'Daily planner',roadmap:'8-week roadmap',learning:'Learning tracker',projects:'Projects & GitHub',leetcode:'DSA practice',jobs:'Job pipeline',review:'Weekly review',settings:'Settings & backup'};
@@ -21,9 +22,8 @@
   $$('.mobile-tabs [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===active));
   if($('#crumb'))$('#crumb').textContent=pageNames[active]||'Overview';
   if($('#pageSubtitle'))$('#pageSubtitle').textContent=pageDescriptions[active]||'';document.title=(pageNames[active]||'Overview')+' · Momentum';
-  icons();
  }
- const viewRoot=$('.main');if(viewRoot)new MutationObserver(syncNavigation).observe(viewRoot,{subtree:true,attributes:true,attributeFilter:['class']});
+ const viewRoot=$('.main');const viewObserver=new MutationObserver(syncNavigation);$$('.view').forEach(v=>viewObserver.observe(v,{attributes:true,attributeFilter:['class']}));
  document.addEventListener('click',e=>{
   const nav=e.target.closest('[data-view]');if(nav){$('#moreSheet')?.classList.remove('open');setTimeout(syncNavigation,0)}
  });
@@ -60,7 +60,7 @@
  function updateBackupStatus(){const label=$('#backupStatus'),reminder=$('#backupReminder'),value=backupTime?'Last export: '+Math.max(0,Math.floor((Date.now()-backupTime)/86400000))+' days ago':'Last export: never';if(label)label.textContent=value;if(reminder)reminder.textContent=value+'. Export a backup before switching devices.'}
  updateBackupStatus();
  // Route-specific heading copy and compact section titles.
- const titleObserver=new MutationObserver(syncNavigation);if(viewRoot)titleObserver.observe(viewRoot,{subtree:true,attributes:true,attributeFilter:['class']});
+ 
  // PWA worker is same-origin only; failure is non-blocking for local file previews.
  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
  icons();syncNavigation();

@@ -1,5 +1,19 @@
 # Momentum redesign changelog
 
+## Performance and stability fixes
+- Fixed an infinite icon-render loop that froze the page: `createIcons()` re-processed its own SVG output and re-triggered the MutationObservers. Icons now come from a local `icons.js` (8 KB) that only upgrades `<i data-lucide>` placeholders; icon refreshes are debounced.
+- Removed the render-blocking, unpinned `unpkg.com/lucide@latest` script and the Google Fonts request. Inter and IBM Plex Mono (latin) are self-hosted in `fonts/`; scripts load with `defer`.
+- Fixed a syntax error in `app.js` (literal `\n` in the check-in handler) that stopped the entire app script, leaving tables and lists empty.
+- Fixed `section-enhancements.js` using `querySelector` where `querySelectorAll` was needed (roadmap cards).
+- Service worker: versioned cache with stale-while-revalidate, `skipWaiting`/`clients.claim`, and old-cache cleanup, so users no longer get stuck on stale files. `vercel.json` now sets no-cache for `sw.js` and long-lived caching for fonts.
+- Theme is applied before first paint to avoid a flash of the wrong theme.
+
+## Layout fixes (`layout-fixes.css`)
+- Empty toast pill no longer shows in the bottom-right corner.
+- Brand name visible in light theme; button/link icons sized consistently; minimum 12px content text.
+- Hero progress row styled; consistent spacing between hero and KPI cards.
+- No horizontal overflow at 390px; tables become stacked cards on mobile.
+
 ## Design system
 - Replaced the stacked glass/aurora layers with a restrained surface system: obsidian, elevated surfaces, one indigo accent and semantic status colors.
 - Added dark/light themes, Inter + IBM Plex Mono, a consistent type scale, spacing, radius, elevation and reduced-motion rules.
