@@ -44,7 +44,7 @@
    const toggle=document.createElement('div');toggle.className='view-toggle';toggle.innerHTML='<button class="active" data-jobs-view="table">Table</button><button data-jobs-view="board">Board</button>';head.append(toggle);
    const wrap=jobsTable.closest('.table-wrap'),board=document.createElement('div');board.className='jobs-board';board.hidden=true;wrap.after(board);
    function renderBoard(){
-    const rows=$('#jobRows tr').filter(r=>r.querySelector('[data-job-status]'));
+    const rows=$$('#jobRows tr').filter(r=>r.querySelector('[data-job-status]'));
     const columns=[['Pending','Saved'],['Applied','Applied'],['Shortlisted','Interview'],['Interview','Interview'],['Rejected','Rejected']];
     board.innerHTML=[['Pending','Saved'],['Applied','Applied'],['Interview','Interview'],['Rejected','Rejected']].map(([status,title])=>{
      const cards=rows.filter(r=>{const s=r.querySelector('[data-job-status]')?.value;return status==='Interview'?['Shortlisted','Interview'].includes(s):s===status});
@@ -66,12 +66,12 @@
  const roadmap=$('#roadmapList');
  if(roadmap){const cards=$$('.roadmap-card');cards.forEach((card,i)=>{card.dataset.week=i+1;card.classList.toggle('current-week',i===0);const label=document.createElement('span');label.className='roadmap-state';label.textContent=i===0?'Current week':'Upcoming';card.querySelector('.roadmap-week')?.append(label)})}
  // Responsive tables expose their column names to assistive technology and mobile cards.
- $('.table-wrap table').forEach(table=>{
+ $$('.table-wrap table').forEach(table=>{
   const labels=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim()||'Actions');
   table.querySelectorAll('tbody tr').forEach(row=>[...row.children].forEach((cell,i)=>{if(labels[i])cell.dataset.label=labels[i]}));
  });
  // Difficulty badges use semantic colors without changing source values.
- $('.difficulty').forEach(el=>{const d=el.textContent.trim().toLowerCase();el.classList.add('difficulty-'+d)});
+ $$('.difficulty').forEach(el=>{const d=el.textContent.trim().toLowerCase();el.classList.add('difficulty-'+d)});
  // Label the dynamic DSA actions column and improve empty-state semantics.
  const dsaHead=$('#view-leetcode thead tr');if(dsaHead&&dsaHead.lastElementChild?.textContent.trim()==='')dsaHead.lastElementChild.textContent='Actions';
 
@@ -88,12 +88,12 @@
  const roleTracks=$('.target-roles');
  if(roleTracks&&jobsTable){
   const tabs=document.createElement('div');tabs.className='role-filter-tabs';tabs.innerHTML='<button class="active" data-role-filter="all">All roles</button><button data-role-filter="software">Software</button><button data-role-filter="ai">AI & data</button><button data-role-filter="quality">Quality</button>';roleTracks.before(tabs);
-  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-role-filter]');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.roleFilter;$('#jobRows tr').forEach(row=>{const t=row.textContent.toLowerCase();row.hidden=f==='software'?!/(software|backend|full.?stack|developer)/.test(t):f==='ai'?!/(ai|data|python|machine learning|llm)/.test(t):f==='quality'?!/(qa|test|quality)/.test(t):false})});
+  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-role-filter]');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.roleFilter;$$('#jobRows tr').forEach(row=>{const t=row.textContent.toLowerCase();row.hidden=f==='software'?!/(software|backend|full.?stack|developer)/.test(t):f==='ai'?!/(ai|data|python|machine learning|llm)/.test(t):f==='quality'?!/(qa|test|quality)/.test(t):false})});
  }
  // DSA difficulty breakdown reflects the currently rendered problem log.
  if(problemTable){
   const panel=problemTable.closest('.panel'),breakdown=document.createElement('div');breakdown.className='difficulty-breakdown';panel?.before(breakdown);
-  const updateBreakdown=()=>{const rows=$('#problemRows tr').filter(r=>r.children.length>2&&r.querySelector('.difficulty'));const counts=['Easy','Medium','Hard'].map(d=>[d,rows.filter(r=>r.children[2].textContent.trim().toLowerCase()===d.toLowerCase()).length]);breakdown.innerHTML=counts.map(([d,n])=>'<span class="difficulty-'+d.toLowerCase()+'"><b>'+n+'</b> '+d+'</span>').join('')};
+  const updateBreakdown=()=>{const rows=$$('#problemRows tr').filter(r=>r.children.length>2&&r.querySelector('.difficulty'));const counts=['Easy','Medium','Hard'].map(d=>[d,rows.filter(r=>r.children[2].textContent.trim().toLowerCase()===d.toLowerCase()).length]);breakdown.innerHTML=counts.map(([d,n])=>'<span class="difficulty-'+d.toLowerCase()+'"><b>'+n+'</b> '+d+'</span>').join('')};
   updateBreakdown();new MutationObserver(updateBreakdown).observe(problemTable,{childList:true,subtree:true});
  }
 
