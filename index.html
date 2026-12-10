@@ -42,7 +42,7 @@
         <button class="nav-item" data-view="review" title="Weekly review"><i data-lucide="chart-no-axes-combined"></i><span>Weekly review</span></button>
       </div>
       <div class="sidebar-bottom">
-        <button class="local-status" type="button" title="Your progress is stored in this browser"><span class="privacy-dot"></span><span>Saved locally</span><i data-lucide="info"></i></button>
+        <button class="local-status" type="button" title="Your progress is stored in this browser"><span class="privacy-dot"></span><span>Saved locally</span><small id="backupStatus">Last backup: never</small><i data-lucide="info"></i></button>
         <button class="nav-item" data-view="settings" title="Settings & backup"><i data-lucide="settings-2"></i><span>Settings & backup</span></button>
         <button class="profile-menu" id="profileMenu" aria-label="Open profile menu"><span class="avatar">PS</span><span class="profile-copy"><strong>Pranesh</strong><small>Personal workspace</small></span><i data-lucide="chevron-up-down"></i></button>
       </div>
@@ -72,7 +72,7 @@
 
         <div class="content-grid execution-grid">
           <section class="panel today-panel">
-            <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner ↗</button></div>
+            <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner →</button></div>
             <div id="todayTasks" class="task-list"></div>
           </section>
           <aside class="focus-stack"><section class="panel focus-panel">
@@ -80,11 +80,11 @@
             <div class="focus-project"><div class="project-symbol">AG</div><div><strong>Agent Guard</strong><small>AI security · benchmark & evaluation</small></div></div>
             <p class="focus-copy">Complete the independent evaluation and report both blocked attacks and harmless tasks correctly. A trustworthy result is more valuable than a flashy claim.</p>
             <div class="focus-footer"><span>Project milestone</span><strong>Week 1 assessment</strong></div>
-            <button class="secondary-button full" data-goto="projects">View project priorities ↗</button>
+            <button class="secondary-button full" data-goto="projects">View project priorities →</button>
           </section><section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">KEEP IT REAL</span><h2>Daily check-in</h2></div></div><p class="muted checkin-copy">Record what actually happened. Partial progress counts; unfinished tasks can move forward.</p><button class="primary-button full" data-goto="review">Log daily progress</button></section></aside>
         </div>
         <div class="bottom-grid overview-lower-grid">
-          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">Full roadmap ↗</button></div><div class="week-rhythm" id="weekRhythm"></div></section>
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">View roadmap →</button></div><div class="week-rhythm" id="weekRhythm"></div></section>
           
         </div>
       </section>
@@ -126,7 +126,7 @@
       <section class="view" id="view-leetcode">
         <div class="page-heading compact"><div><div class="eyebrow">C++ · PROGRESSIVE DSA</div><h1>Problem-solving practice<span>.</span></h1><p class="subheading">Start with patterns. Build the habit of explaining your approach before coding.</p></div><button class="primary-button" id="addProblemBtn">＋ Log problem</button></div>
         <div class="dsa-overview"><div><small>PROBLEMS SOLVED</small><strong id="dsaCountLarge">0</strong><span>Target: 40 over eight weeks</span></div><div class="dsa-progress"><div class="progress-track"><i id="dsaLargeBar"></i></div><small id="dsaPercent">0% of target</small></div><div class="dsa-language">C++ <small>PRIMARY LANGUAGE</small></div></div>
-        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th><th></th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
+        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th><th>Actions</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
         <div class="panel concept-panel"><span class="eyebrow">CURRENT CONCEPT</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum ↗</a></div>
       </section>
 
@@ -145,7 +145,7 @@
 
       <section class="view" id="view-settings">
         <div class="page-heading compact"><div><div class="eyebrow">YOUR DATA · YOUR CONTROL</div><h1>Settings & backup<span>.</span></h1><p class="subheading">Momentum stores your progress locally in this browser. Back it up when you switch devices.</p></div></div>
-        <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">↓ Export backup</button><label class="file-button">↑ Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>11 Dec 2026</strong></div><div class="setting-row"><span>Working window</span><strong>9:00 AM – 6:00 PM</strong></div><div class="setting-row"><span>Daily focus target</span><strong>7–8 hours</strong></div><div class="setting-row"><span>LeetCode language</span><strong>C++</strong></div><div class="setting-row"><span>Review day</span><strong>Sunday</strong></div></div></div>
+        <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted" id="backupReminder">Last export: never. Export a backup before switching devices.</p><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">Export backup</button><button class="secondary-button full" id="loadDemoData">Load sample workspace</button><label class="file-button">↑ Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>11 Dec 2026</strong></div><div class="setting-row"><span>Working window</span><strong>9:00 AM – 6:00 PM</strong></div><div class="setting-row"><span>Daily focus target</span><strong>7–8 hours</strong></div><div class="setting-row"><span>LeetCode language</span><strong>C++</strong></div><div class="setting-row"><span>Review day</span><strong>Sunday</strong></div></div></div>
         <div class="panel danger-panel"><h2>Reset local data</h2><p class="muted" id="resetWarning">This removes the saved progress from this browser. Export a backup first.</p><button class="danger-button" id="resetData">Reset progress</button></div>
       </section>
       <footer class="footer"><span>Momentum <b>·</b> Personal Career OS</span><span>Progress over noise.</span></footer>
