@@ -74,5 +74,21 @@
  $('.difficulty').forEach(el=>{const d=el.textContent.trim().toLowerCase();el.classList.add('difficulty-'+d)});
  // Label the dynamic DSA actions column and improve empty-state semantics.
  const dsaHead=$('#view-leetcode thead tr');if(dsaHead&&dsaHead.lastElementChild?.textContent.trim()==='')dsaHead.lastElementChild.textContent='Actions';
+
+ // LearnHarness connection affordance and compact import/export menu.
+ const lhStatus=$('#lhSyncStatus');
+ if(lhStatus){
+  lhStatus.classList.add('connection-status');
+  const connect=document.createElement('button');connect.className='secondary-button lh-connect';connect.textContent='Connect';connect.addEventListener('click',()=>$('#importLearnHarness')?.click());
+  lhStatus.after(connect);
+  const actions=$('.lh-bridge-actions');
+  if(actions){const menu=document.createElement('details');menu.className='learning-actions-menu';menu.innerHTML='<summary>Manage learning data</summary><div class="learning-actions-popover"></div>';const pop=menu.querySelector('.learning-actions-popover');[...actions.children].forEach(el=>pop.append(el));actions.replaceWith(menu)}
+ }
+ // The existing recent-session records are presented as a timeline; concepts become tags.
+ $('#learnHarnessSessions')?.classList.add('session-timeline');
+ $('#learnHarnessConcepts')?.classList.add('concept-tags');
+ // Better mobile data labels for dynamic table rows as they are rendered.
+ ['#problemRows','#jobRows'].forEach(sel=>{const body=$(sel);if(!body)return;const table=body.closest('table'),labels=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim()||'Actions');const apply=()=>body.querySelectorAll('tr').forEach(row=>[...row.children].forEach((cell,i)=>{if(labels[i])cell.dataset.label=labels[i]}));apply();new MutationObserver(apply).observe(body,{childList:true,subtree:true})});
+
  icons();
 })();
