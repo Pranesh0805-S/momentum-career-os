@@ -30,7 +30,7 @@
         <button class="nav-item" data-view="review"><span class="nav-icon">◷</span> Weekly review</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Private by design</strong><small>Data stays in this browser</small></div></div>
+        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Local-first workspace</strong><small>Saved on this device only</small></div></div>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings & backup</button>
         <div class="profile-mini"><div class="avatar">PS</div><div><strong>Pranesh</strong><small>8-week focus · Dec 11</small></div></div>
       </div>
@@ -38,17 +38,17 @@
 
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false">☰</button>
         <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
         <div class="top-actions"><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task">＋</button></div>
       </header>
 
       <section class="view active" id="view-overview">
         <div class="page-heading">
-          <div><div class="eyebrow">FRIDAY, DECEMBER 11 · DAY 01</div><h1>Make today count<span>.</span></h1><p class="subheading">A steady system for learning deeply, building useful things and moving your career forward.</p></div>
-          <div class="week-chip"><span class="chip-dot"></span> WEEK 01 <strong>FOUNDATION</strong></div>
+          <div><div class="eyebrow" id="overviewDateLabel">PROGRAMME · DAY 01</div><h1>Make today count<span>.</span></h1><p class="subheading">A steady system for learning deeply, building useful things and moving your career forward.</p></div>
+          <div class="week-chip" id="weekChip"><span class="chip-dot"></span> WEEK 01 <strong>FOUNDATION</strong></div>
         </div>
-        <div class="welcome-strip"><div><span class="strip-kicker">YOUR NORTH STAR</span><strong>Become a stronger engineer. Build proof. Find the right role.</strong><p>Seven focused hours are enough when the work is intentional.</p></div><div class="strip-date"><small>PROGRAMME START</small><strong>11 <span>DEC</span></strong><small>2026</small></div></div>
+        <div class="welcome-strip"><div><span class="strip-kicker">YOUR NORTH STAR</span><strong>Become a stronger engineer. Build proof. Find the right role.</strong><p>Seven focused hours are enough when the work is intentional.</p></div><div class="strip-date"><small>PROGRAMME START</small><strong id="programmeStartDate">11 <span>DEC</span></strong><small>2026</small></div></div>
 
         <div class="stat-grid">
           <article class="stat-card"><div class="stat-top"><span>Weekly focus</span><span class="stat-icon blue">◷</span></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
@@ -77,9 +77,9 @@
       </section>
 
       <section class="view" id="view-planner">
-        <div class="page-heading compact"><div><div class="eyebrow">DAY 01 · FRIDAY, DECEMBER 11</div><h1>Daily planner<span>.</span></h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">＋ Add task</button></div>
-        <div class="planner-summary"><div><small>DAILY FOCUS</small><strong>Foundation & assessment</strong><span>Course start · C++ DSA · GitHub review · career pipeline</span></div><div class="summary-hours"><strong>7.5h</strong><small>PLANNED FOCUS</small></div></div>
-        <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><h2>Schedule</h2><span class="muted">9:00 AM — 6:00 PM</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel"><span class="eyebrow">SUCCESS LOOKS LIKE</span><h2>Five tangible outputs</h2><ol><li>Course curriculum reviewed and first lesson started.</li><li>One C++ DSA problem attempted.</li><li>Three repositories assessed.</li><li>Two suitable job opportunities reviewed.</li><li>One DevMate milestone written down.</li></ol><div class="note-box">Don't rush through tasks just to tick boxes. Record honest progress.</div></aside></div>
+        <div class="page-heading compact"><div><div class="eyebrow" id="plannerDateLabel">DAILY PLAN</div><h1>Daily planner<span>.</span></h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">＋ Add task</button></div>
+        <div class="planner-summary"><div><small>YOUR SELECTED DAY</small><strong id="selectedDateText">Today</strong><span id="selectedTaskSummary">Plan a focused day, one task at a time.</span></div><div class="summary-hours"><strong id="plannedTaskCount">0</strong><small>TASKS PLANNED</small></div></div><div class="date-toolbar"><button class="secondary-button" id="datePrev" aria-label="Previous day">←</button><button class="secondary-button" id="dateToday">Today</button><input type="date" id="selectedDate" aria-label="Choose planner date"><button class="secondary-button" id="dateNext" aria-label="Next day">→</button></div>
+        <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><div><span class="eyebrow">FOCUS BLOCKS</span><h2>Schedule</h2></div><span class="muted">Select a date above</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel"><span class="eyebrow">SUCCESS LOOKS LIKE</span><h2>Five tangible outputs</h2><ol><li>Course curriculum reviewed and first lesson started.</li><li>One C++ DSA problem attempted.</li><li>Three repositories assessed.</li><li>Two suitable job opportunities reviewed.</li><li>One DevMate milestone written down.</li></ol><div class="note-box">Don't rush through tasks just to tick boxes. Record honest progress.</div></aside></div>
       </section>
 
       <section class="view" id="view-roadmap">
@@ -102,7 +102,7 @@
       <section class="view" id="view-leetcode">
         <div class="page-heading compact"><div><div class="eyebrow">C++ · PROGRESSIVE DSA</div><h1>Problem-solving practice<span>.</span></h1><p class="subheading">Start with patterns. Build the habit of explaining your approach before coding.</p></div><button class="primary-button" id="addProblemBtn">＋ Log problem</button></div>
         <div class="dsa-overview"><div><small>PROBLEMS SOLVED</small><strong id="dsaCountLarge">0</strong><span>Target: 40 over eight weeks</span></div><div class="dsa-progress"><div class="progress-track"><i id="dsaLargeBar"></i></div><small id="dsaPercent">0% of target</small></div><div class="dsa-language">C++ <small>PRIMARY LANGUAGE</small></div></div>
-        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
+        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th><th></th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
         <div class="panel concept-panel"><span class="eyebrow">CURRENT CONCEPT</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum ↗</a></div>
       </section>
 
@@ -122,11 +122,12 @@
       <section class="view" id="view-settings">
         <div class="page-heading compact"><div><div class="eyebrow">YOUR DATA · YOUR CONTROL</div><h1>Settings & backup<span>.</span></h1><p class="subheading">Momentum stores your progress locally in this browser. Back it up when you switch devices.</p></div></div>
         <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">↓ Export backup</button><label class="file-button">↑ Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>11 Dec 2026</strong></div><div class="setting-row"><span>Working window</span><strong>9:00 AM – 6:00 PM</strong></div><div class="setting-row"><span>Daily focus target</span><strong>7–8 hours</strong></div><div class="setting-row"><span>LeetCode language</span><strong>C++</strong></div><div class="setting-row"><span>Review day</span><strong>Sunday</strong></div></div></div>
-        <div class="panel danger-panel"><h2>Reset local data</h2><p class="muted">This removes the saved progress from this browser. Export a backup first.</p><button class="danger-button" id="resetData">Reset progress</button></div>
+        <div class="panel danger-panel"><h2>Reset local data</h2><p class="muted" id="resetWarning">This removes the saved progress from this browser. Export a backup first.</p><button class="danger-button" id="resetData">Reset progress</button></div>
       </section>
       <footer class="footer"><span>Momentum <b>·</b> Personal Career OS</span><span>Progress over noise.</span></footer>
     </main>
   </div>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close navigation"></button>
 
   <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
   <div class="toast" id="toast" role="status"></div>
