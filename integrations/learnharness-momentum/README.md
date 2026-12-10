@@ -1,8 +1,8 @@
 # Momentum × LearnHarness Bridge
 
-Version: 1.0.0  
+Version: 1.1.0  
 Protocol: JSON schema v1  
-Mode: manual, local-first synchronization
+Mode: live local sync (new in 1.1) or manual file exchange
 
 ## What it does
 
@@ -30,6 +30,25 @@ The plugin's **Export progress for Momentum** action creates a JSON file contain
 It intentionally does not export full chat messages/transcripts, image attachments, model settings, provider credentials, API keys or private local file contents.
 
 **Important:** LearnHarness describes its knowledge graph as propositions and reasoning chains, not a mastery score. Momentum therefore labels these as captured concepts, not proficiency or completion.
+
+## Live local sync (v1.1)
+
+Version 1.1 adds one-click sync between the Momentum website and LearnHarness, with no files.
+
+1. Update the plugin (copy the four `dist/` files again, see below) and **restart LearnHarness**.
+2. In LearnHarness, open **Momentum** in the sidebar. The **Connect Momentum** card shows a 6-digit code.
+3. In Momentum → Learning tracker, click **Connect**, type the code, and press Connect.
+4. From then on, **Sync now** pulls your learning progress and pushes your learning plan. Momentum also syncs automatically when you open it and every 5 minutes while the tab is visible.
+
+How it stays safe:
+
+- The plugin listens on `127.0.0.1` only, so nothing outside your computer can reach it.
+- Only the Momentum site origin (`https://momentum-career-os.vercel.app`) is allowed. To allow another address (for example your own domain or a local test server) create `bridge-config.json` in the plugin's `data/` folder: `{ "allowedOrigins": ["https://your-domain.example"] }` and restart LearnHarness.
+- Pairing needs the code; wrong codes are limited to 5 tries and the code changes after every pairing. The plugin stores only a hash of the access token.
+- Use **Disconnect all browsers** in the plugin, or **Manage learning data → Disconnect LearnHarness** in Momentum, to revoke access.
+- Only the same learning summaries as the manual export are shared. Never chat transcripts, attachments or credentials.
+
+Requirements and limits: LearnHarness must be open on the same computer as the browser. Chrome/Edge may ask once to allow access to devices on your local network; choose Allow. Safari blocks secure sites from reaching `127.0.0.1`, so use the manual file exchange there.
 
 ## Install on Windows
 
@@ -59,6 +78,8 @@ The final installed layout must be:
       styles.css
     data/                 # created/managed by LearnHarness
 ```
+
+To update from 1.0, overwrite the four files in `momentum-bridge/dist/` and restart LearnHarness.
 
 The plugin's declared minimum app version is 0.8.0. If your installed LearnHarness version is older, do not bypass compatibility checks; update LearnHarness or adjust the manifest only after checking that your version exposes the documented plugin API.
 

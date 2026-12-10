@@ -15,3 +15,5 @@
 @media(max-width:600px){.mb-wrap{padding:20px 15px 32px}.mb-card{padding:16px}.mb-stats{gap:6px}.mb-stats>div{padding:10px 8px}.mb-stats strong{font-size:19px}.mb-actions>*{flex:1 1 100%;text-align:center}}
 
 .mb-prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--background);border:1px solid var(--border);border-radius:10px;padding:12px;font:11px/1.7 ui-monospace,monospace;color:var(--foreground);max-height:220px;overflow:auto}
+.mb-code{font:700 34px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;margin:16px 0 6px;padding:14px 18px;border:1px dashed var(--border);border-radius:12px;text-align:center;user-select:all}
+.mb-secondary{background:transparent;border:1px solid var(--border)}
