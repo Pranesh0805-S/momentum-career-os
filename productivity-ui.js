@@ -20,7 +20,7 @@
   $$('#sidebar [data-view]').forEach(b=>{const on=b.dataset.view===active;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $$('.mobile-tabs [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===active));
   if($('#crumb'))$('#crumb').textContent=pageNames[active]||'Overview';
-  if($('#pageSubtitle'))$('#pageSubtitle').textContent=pageDescriptions[active]||'';
+  if($('#pageSubtitle'))$('#pageSubtitle').textContent=pageDescriptions[active]||'';document.title=(pageNames[active]||'Overview')+' · Momentum';
   icons();
  }
  const viewRoot=$('.main');if(viewRoot)new MutationObserver(syncNavigation).observe(viewRoot,{subtree:true,attributes:true,attributeFilter:['class']});
