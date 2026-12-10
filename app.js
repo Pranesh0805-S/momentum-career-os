@@ -55,7 +55,7 @@ function normalizeState(raw){
  s.problems=s.problems.map((p,i)=>({...p,id:String(p.id||uid('dsa')),status:p.status||'Not started'}));
  s.learning=s.learning.map(l=>({...l,id:l.id||uid('learn')}));
  s.jobs=s.jobs.map(j=>({...j,id:j.id||uid('job')}));
- s.reflections=s.reflections.map(r=>{let isoDate=r.isoDate||'';if(!isoDate){const m=String(r.date||'').match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);if(m)isoDate=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return {...r,isoDate,hours:Math.max(0,Number(r.hours)||0),text:String(r.text||'')}});
+ s.reflections=s.reflections.map(r=>{let isoDate=r.isoDate||'';if(!isoDate){const m=String(r.date||'').match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)isoDate=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return {...r,isoDate,hours:Math.max(0,Number(r.hours)||0),text:String(r.text||'')}});
  return s;
 }
 function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem('momentum-data')||'{}'))}catch{return structuredClone(defaults)}}
