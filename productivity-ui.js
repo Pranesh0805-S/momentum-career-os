@@ -69,9 +69,9 @@
  function refreshGreeting(){
   const hour=new Date().getHours(),greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const greeting=document.getElementById('greetingLine');if(greeting)greeting.textContent=greet+', Pranesh';
-  const label=document.getElementById('overviewDateLabel'),count=document.getElementById('dayCount'),ring=document.getElementById('dayRing');
+  const label=document.getElementById('overviewDateLabel'),count=document.getElementById('dayCount'),ring=document.getElementById('dayRing'),progress=document.getElementById('programmeProgress');
   const match=label?.textContent.match(/DAY\s+(\d+)/i),day=match?Math.max(1,Math.min(56,Number(match[1]))):1;
-  if(count)count.textContent=day;if(ring)ring.style.setProperty('--day-progress',(day/56*100)+'%');
+  if(count)count.textContent=day;if(ring)ring.style.setProperty('--day-progress',(day/56*100)+'%');if(progress)progress.style.width=(day/56*100)+'%';
  }
  refreshGreeting();
  const dateLabel=document.getElementById('overviewDateLabel');if(dateLabel)new MutationObserver(refreshGreeting).observe(dateLabel,{childList:true,characterData:true,subtree:true});
