@@ -75,6 +75,28 @@
  // Label the dynamic DSA actions column and improve empty-state semantics.
  const dsaHead=$('#view-leetcode thead tr');if(dsaHead&&dsaHead.lastElementChild?.textContent.trim()==='')dsaHead.lastElementChild.textContent='Actions';
 
+
+ // Roadmap: expandable weekly cards and a compact programme completion header.
+ if(roadmap){
+  const summary=document.createElement('section');summary.className='roadmap-summary';summary.innerHTML='<div><strong>Programme progress</strong><small id="roadmapProgressText">Day 1 of 56 · 2%</small></div><div class="roadmap-progress-track"><i id="roadmapProgressBar"></i></div>';
+  roadmap.before(summary);
+  const day=Number(document.getElementById('dayCount')?.textContent||1),pct=Math.max(0,Math.min(100,day/56*100));
+  $('#roadmapProgressText').textContent='Day '+day+' of 56 · '+Math.round(pct)+'%';$('#roadmapProgressBar').style.width=pct+'%';
+  cards.forEach((card,i)=>{card.classList.toggle('collapsed',i!==0);card.setAttribute('aria-expanded',i===0?'true':'false');card.tabIndex=0;card.addEventListener('click',e=>{if(e.target.closest('a,button,input,select'))return;const open=card.classList.toggle('collapsed')===false;card.setAttribute('aria-expanded',String(open))});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}})});
+ }
+ // Job role tracks double as lightweight filters for the existing opportunity table.
+ const roleTracks=$('.target-roles');
+ if(roleTracks&&jobsTable){
+  const tabs=document.createElement('div');tabs.className='role-filter-tabs';tabs.innerHTML='<button class="active" data-role-filter="all">All roles</button><button data-role-filter="software">Software</button><button data-role-filter="ai">AI & data</button><button data-role-filter="quality">Quality</button>';roleTracks.before(tabs);
+  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-role-filter]');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.roleFilter;$('#jobRows tr').forEach(row=>{const t=row.textContent.toLowerCase();row.hidden=f==='software'?!/(software|backend|full.?stack|developer)/.test(t):f==='ai'?!/(ai|data|python|machine learning|llm)/.test(t):f==='quality'?!/(qa|test|quality)/.test(t):false})});
+ }
+ // DSA difficulty breakdown reflects the currently rendered problem log.
+ if(problemTable){
+  const panel=problemTable.closest('.panel'),breakdown=document.createElement('div');breakdown.className='difficulty-breakdown';panel?.before(breakdown);
+  const updateBreakdown=()=>{const rows=$('#problemRows tr').filter(r=>r.children.length>2&&r.querySelector('.difficulty'));const counts=['Easy','Medium','Hard'].map(d=>[d,rows.filter(r=>r.children[2].textContent.trim().toLowerCase()===d.toLowerCase()).length]);breakdown.innerHTML=counts.map(([d,n])=>'<span class="difficulty-'+d.toLowerCase()+'"><b>'+n+'</b> '+d+'</span>').join('')};
+  updateBreakdown();new MutationObserver(updateBreakdown).observe(problemTable,{childList:true,subtree:true});
+ }
+
  // LearnHarness connection affordance and compact import/export menu.
  const lhStatus=$('#lhSyncStatus');
  if(lhStatus){
