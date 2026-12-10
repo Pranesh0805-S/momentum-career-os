@@ -62,10 +62,10 @@
         </section>
 
         <div class="stat-grid metric-strip">
-          <article class="stat-card"><div class="stat-top"><span>Weekly focus</span><i data-lucide="clock-3"></i></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><i data-lucide="check-circle-2"></i></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted" id="tasksStatHint">Across your active plan</small></article>
-          <article class="stat-card"><div class="stat-top"><span>DSA solved</span><i data-lucide="braces"></i></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 40 in eight weeks</small></article>
-          <article class="stat-card"><div class="stat-top"><span>Applications</span><i data-lucide="send"></i></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Target: quality over volume</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="review"><div class="stat-top"><span>Weekly focus</span><i data-lucide="clock-3"></i></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="planner"><div class="stat-top"><span>Tasks completed</span><i data-lucide="check-circle-2"></i></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted" id="tasksStatHint">Across your active plan</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="leetcode"><div class="stat-top"><span>DSA solved</span><i data-lucide="braces"></i></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 40 in eight weeks</small></article>
+          <article class="stat-card" role="link" tabindex="0" data-goto="jobs"><div class="stat-top"><span>Applications</span><i data-lucide="send"></i></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Target: quality over volume</small></article>
         </div>
 
         <div class="content-grid execution-grid">
@@ -83,7 +83,7 @@
         </div>
         <div class="bottom-grid overview-lower-grid">
           <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">View roadmap →</button></div><div class="week-rhythm" id="weekRhythm"></div></section>
-          
+          <section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">DAILY CHECK-IN</span><h2>Close the loop</h2></div></div><p class="muted checkin-copy">Capture what moved forward, what got in the way, and how much focus you invested.</p><button class="primary-button" data-goto="review">Save check-in →</button></section>
         </div>
       </section>
 
