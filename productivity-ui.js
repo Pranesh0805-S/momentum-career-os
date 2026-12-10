@@ -57,7 +57,7 @@
  // Keep the local-save status concise and provide a last-export timestamp without touching app data.
  let backupTime=Number(localStorage.getItem('momentum-last-export')||0);
  $('#exportData')?.addEventListener('click',()=>{backupTime=Date.now();localStorage.setItem('momentum-last-export',String(backupTime));updateBackupStatus()});
- function updateBackupStatus(){const label=$('#backupStatus');if(label)label.textContent=backupTime?'Last backup '+Math.max(0,Math.floor((Date.now()-backupTime)/86400000))+' days ago':'Last backup: never'}
+ function updateBackupStatus(){const label=$('#backupStatus'),reminder=$('#backupReminder'),value=backupTime?'Last export: '+Math.max(0,Math.floor((Date.now()-backupTime)/86400000))+' days ago':'Last export: never';if(label)label.textContent=value;if(reminder)reminder.textContent=value+'. Export a backup before switching devices.'}
  updateBackupStatus();
  // Route-specific heading copy and compact section titles.
  const titleObserver=new MutationObserver(syncNavigation);if(viewRoot)titleObserver.observe(viewRoot,{subtree:true,attributes:true,attributeFilter:['class']});
