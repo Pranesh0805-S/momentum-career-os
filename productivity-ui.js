@@ -64,6 +64,19 @@
  // PWA worker is same-origin only; failure is non-blocking for local file previews.
  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
  icons();syncNavigation();
+ // Convert trailing text arrows in app-rendered controls into the shared Lucide icon set.
+ function normalizeArrows(root=document){
+  root.querySelectorAll?.('a[target="_blank"],.text-button,.primary-button,.secondary-button').forEach(el=>{
+   if(el.dataset.arrowIconized)return;const text=el.textContent.trim(),external=el.matches('a[target="_blank"]'),match=text.match(/[↗→]$/);
+   if(!match)return;const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node,last=null;while((node=walker.nextNode()))last=node;
+   if(last)last.textContent=last.textContent.replace(/[↗→]$/,'').trimEnd();
+   const icon=document.createElement('i');icon.setAttribute('data-lucide',external?'external-link':'arrow-right');el.append(icon);el.dataset.arrowIconized='1';
+  });
+  icons();
+ }
+ normalizeArrows();
+ if(document.querySelector('.main'))new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)normalizeArrows(n)}))).observe(document.querySelector('.main'),{childList:true,subtree:true});
+
 })();
  // Overview greeting and single programme-day indicator.
  function refreshGreeting(){
