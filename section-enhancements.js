@@ -65,6 +65,13 @@
  // Progress roadmap: visually distinguish the first/current week and show overall completion context.
  const roadmap=$('#roadmapList');
  if(roadmap){const cards=$$('.roadmap-card');cards.forEach((card,i)=>{card.dataset.week=i+1;card.classList.toggle('current-week',i===0);const label=document.createElement('span');label.className='roadmap-state';label.textContent=i===0?'Current week':'Upcoming';card.querySelector('.roadmap-week')?.append(label)})}
+ // Responsive tables expose their column names to assistive technology and mobile cards.
+ $('.table-wrap table').forEach(table=>{
+  const labels=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim()||'Actions');
+  table.querySelectorAll('tbody tr').forEach(row=>[...row.children].forEach((cell,i)=>{if(labels[i])cell.dataset.label=labels[i]}));
+ });
+ // Difficulty badges use semantic colors without changing source values.
+ $('.difficulty').forEach(el=>{const d=el.textContent.trim().toLowerCase();el.classList.add('difficulty-'+d)});
  // Label the dynamic DSA actions column and improve empty-state semantics.
  const dsaHead=$('#view-leetcode thead tr');if(dsaHead&&dsaHead.lastElementChild?.textContent.trim()==='')dsaHead.lastElementChild.textContent='Actions';
  icons();
