@@ -77,7 +77,7 @@ function openSidebar(){document.getElementById('sidebar').classList.add('open');
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarBackdrop').classList.remove('show');document.body.classList.remove('nav-open')}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.goto)));
-document.getElementById('mobileMenu').addEventListener('click',()=>document.getElementById('sidebar').classList.contains('open')?closeSidebar():openSidebar());
+document.getElementById('mobileMenu')?.addEventListener('click',()=>document.getElementById('sidebar').classList.contains('open')?closeSidebar():openSidebar());
 document.getElementById('sidebarBackdrop').addEventListener('click',closeSidebar);
 document.getElementById('todayLabel').textContent=dayLabel(todayISO());
 function setSelectedDate(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return;selectedDate=iso;save()}
