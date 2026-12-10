@@ -42,7 +42,7 @@
      originalView(name);
      const current=document.querySelector('.view.active');
      if(current)animate(current,[{opacity:0,filter:'blur(8px)',transform:'translate3d(0,12px,0)'},{opacity:1,filter:'blur(0px)',transform:'translate3d(0,0,0)'}],{duration:470,easing:ease});
-     requestAnimationFrame(updateDock);
+     requestAnimationFrame(()=>{updateDock();if(current)choreographRows(current)});
      current?.querySelectorAll('.panel,.stat-card,.learning-card,.project-card,.roadmap-card,.job-stat').forEach((el,i)=>{if(!reduceMotion)el.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:430,delay:40*i,easing:ease,fill:'both'});});
    };
  }
@@ -70,5 +70,40 @@
  const observer=new MutationObserver(refreshGauges);observer.observe(document.querySelector('.stat-grid')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
  refreshGauges();
  document.querySelectorAll('button,.task-tag,.week-chip').forEach(el=>el.addEventListener('pointerdown',()=>{if(!reduceMotion)el.animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:360,easing:ease});},{passive:true}));
- window.addEventListener('load',()=>{refreshGauges();updateDock();});
+ window.addEventListener('load',()=>{refreshGauges();updateDock();choreographRows(document.querySelector('.view.active')||document);});
+
+ // Reusable primitives are applied to both static and dynamically rendered page content.
+ const surfaceSelector='.stat-card,.panel,.learning-card,.project-card,.roadmap-card,.job-stat,.target-roles,.welcome-strip,.planner-summary,.dsa-overview,.project-callout,.lh-metric,.lh-record';
+ function decorate(root=document){
+   root.querySelectorAll?.(surfaceSelector).forEach(el=>{if(!el.classList.contains('liquid-card'))new LiquidCard(el)});
+   root.querySelectorAll?.('.task-check').forEach(input=>{
+     if(input.nextElementSibling?.classList.contains('task-checkmark'))return;
+     const mark=document.createElement('span');mark.className='task-checkmark';mark.setAttribute('aria-hidden','true');
+     mark.innerHTML='<svg viewBox="0 0 18 18" width="17" height="17"><path d="M3.5 9.2 7.1 12.5 14.5 5.5"/></svg>';
+     input.insertAdjacentElement('afterend',mark);
+   });
+   root.querySelectorAll?.('.stat-card>strong,.dsa-overview strong,.summary-hours strong').forEach(el=>el.classList.add('kinetic-text'));
+ }
+ decorate();
+ const pageObserver=new MutationObserver(records=>{
+   let added=[];
+   records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)added.push(node)}));
+   added.forEach(node=>decorate(node));
+   refreshGauges();
+ });
+ pageObserver.observe(document.querySelector('.main')||document.body,{childList:true,subtree:true});
+ const metricObserver=new MutationObserver(()=>{
+   document.querySelectorAll('.stat-card>strong,.dsa-overview strong,.summary-hours strong').forEach(el=>{
+     const value=el.textContent.trim();if(el.dataset.lastMetric!==value){el.dataset.lastMetric=value;new KineticText(el).pop();}
+   });
+ });
+ const metricRoot=document.querySelector('.stat-grid');if(metricRoot)metricObserver.observe(metricRoot,{childList:true,subtree:true,characterData:true});
+ // Stagger visible content rows on each route without animating layout geometry.
+ function choreographRows(root){
+   if(reduceMotion)return;
+   root.querySelectorAll('.task-row,.schedule-item,tbody tr,.topic-row,.history-item,.setting-row,.day-cell').forEach((el,i)=>{
+     el.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,delay:Math.min(i,12)*40,easing:ease,fill:'both'});
+   });
+ }
+
 })();
