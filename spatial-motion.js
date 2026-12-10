@@ -44,8 +44,10 @@
  function timeKey(s){const m=String(s||'').match(/(\\d{1,2}):(\\d{2})/);return m?Number(m[1])*60+Number(m[2]):9999}
  function markNextTask(){
   const root=document.getElementById('todayTasks');if(!root)return;
-  const rows=[...root.querySelectorAll('.task-row')].sort((a,b)=>timeKey(a.querySelector('.task-time')?.textContent)-timeKey(b.querySelector('.task-time')?.textContent));
-  rows.forEach(r=>root.appendChild(r));rows.forEach(r=>r.classList.remove('is-next'));
+  const current=[...root.querySelectorAll('.task-row')];
+  const rows=[...current].sort((a,b)=>timeKey(a.querySelector('.task-time')?.textContent)-timeKey(b.querySelector('.task-time')?.textContent));
+  if(rows.some((row,i)=>row!==current[i]))rows.forEach(r=>root.appendChild(r));
+  rows.forEach(r=>r.classList.remove('is-next'));
   const now=new Date(),n=now.getHours()*60+now.getMinutes(),pending=rows.filter(r=>!r.querySelector('[data-task]')?.checked);
   (pending.find(r=>timeKey(r.querySelector('.task-time')?.textContent)>=n)||pending[0])?.classList.add('is-next');
  }
