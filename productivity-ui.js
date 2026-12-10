@@ -65,3 +65,21 @@
  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
  icons();syncNavigation();
 })();
+ // Overview greeting and single programme-day indicator.
+ function refreshGreeting(){
+  const hour=new Date().getHours(),greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const greeting=document.getElementById('greetingLine');if(greeting)greeting.textContent=greet+', Pranesh';
+  const label=document.getElementById('overviewDateLabel'),count=document.getElementById('dayCount'),ring=document.getElementById('dayRing');
+  const match=label?.textContent.match(/DAY\\s+(\\d+)/i),day=match?Math.max(1,Math.min(56,Number(match[1]))):1;
+  if(count)count.textContent=day;if(ring)ring.style.setProperty('--day-progress',(day/56*100)+'%');
+ }
+ refreshGreeting();
+ const dateLabel=document.getElementById('overviewDateLabel');if(dateLabel)new MutationObserver(refreshGreeting).observe(dateLabel,{childList:true,characterData:true,subtree:true});
+ // Empty metric copy avoids an unexplained 0 / 0.
+ function refreshEmptyMetrics(){
+  const taskStat=document.getElementById('tasksStat'),hint=document.getElementById('tasksStatHint');
+  if(taskStat&&/\\/\\s*0(?:\\s|$)/.test(taskStat.textContent)){taskStat.textContent='No tasks yet';if(hint)hint.textContent='Add your first task in the planner'}
+ }
+ refreshEmptyMetrics();const statRoot=document.getElementById('tasksStat');if(statRoot)new MutationObserver(refreshEmptyMetrics).observe(statRoot,{childList:true,subtree:true,characterData:true});
+ // KPI cards support keyboard activation as well as pointer navigation.
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.stat-card[data-goto]')){e.preventDefault();document.querySelector('.nav-item[data-view="'+e.target.dataset.goto+'"]')?.click()}});
