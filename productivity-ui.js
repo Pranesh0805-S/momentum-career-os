@@ -70,7 +70,7 @@
   const hour=new Date().getHours(),greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const greeting=document.getElementById('greetingLine');if(greeting)greeting.textContent=greet+', Pranesh';
   const label=document.getElementById('overviewDateLabel'),count=document.getElementById('dayCount'),ring=document.getElementById('dayRing');
-  const match=label?.textContent.match(/DAY\\s+(\\d+)/i),day=match?Math.max(1,Math.min(56,Number(match[1]))):1;
+  const match=label?.textContent.match(/DAY\s+(\d+)/i),day=match?Math.max(1,Math.min(56,Number(match[1]))):1;
   if(count)count.textContent=day;if(ring)ring.style.setProperty('--day-progress',(day/56*100)+'%');
  }
  refreshGreeting();
@@ -78,7 +78,7 @@
  // Empty metric copy avoids an unexplained 0 / 0.
  function refreshEmptyMetrics(){
   const taskStat=document.getElementById('tasksStat'),hint=document.getElementById('tasksStatHint');
-  if(taskStat&&/\\/\\s*0(?:\\s|$)/.test(taskStat.textContent)){taskStat.textContent='No tasks yet';if(hint)hint.textContent='Add your first task in the planner'}
+  if(taskStat&&/\/\s*0(?:\s|$)/.test(taskStat.textContent)){taskStat.textContent='No tasks yet';if(hint)hint.textContent='Add your first task in the planner'}
  }
  refreshEmptyMetrics();const statRoot=document.getElementById('tasksStat');if(statRoot)new MutationObserver(refreshEmptyMetrics).observe(statRoot,{childList:true,subtree:true,characterData:true});
  // KPI cards support keyboard activation as well as pointer navigation.
