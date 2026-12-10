@@ -6,15 +6,21 @@
   <meta name="theme-color" content="#0b0b0d" />
   <meta name="description" content="A personal learning, project and career development workspace." />
   <title>Momentum — Personal Career OS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('momentum-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2")}
+    @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+    @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+    @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+  </style>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="design-system.css" />
   <link rel="stylesheet" href="page-refinements.css" />
+  <link rel="stylesheet" href="layout-fixes.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#0B0B0D" />
+  <meta property="og:type" content="website" />
   <meta property="og:title" content="Momentum — Personal Career OS" />
   <meta property="og:description" content="A focused workspace for learning, building and moving your career forward." />
 </head>
@@ -154,9 +160,9 @@
 
   <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close"><i data-lucide="x"></i></button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
   <div class="toast" id="toast" role="status"></div><section class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-label="Command palette"><div class="palette-panel"><div class="palette-search"><i data-lucide="search"></i><input id="paletteInput" placeholder="Jump to a page or run an action…" autocomplete="off"><kbd>ESC</kbd></div><div class="palette-results" id="paletteResults"></div><div class="palette-footer"><span>Arrow keys to navigate</span><span>Enter to select</span><span>Esc Close</span></div></div></section>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="app.js"></script>
-  <script src="productivity-ui.js"></script>
-  <script src="section-enhancements.js"></script>
+  <script src="icons.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="productivity-ui.js" defer></script>
+  <script src="section-enhancements.js" defer></script>
 </body>
 </html>
