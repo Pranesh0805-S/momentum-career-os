@@ -168,7 +168,7 @@ document.addEventListener('click',e=>{
  const deleteProblem=e.target.closest('[data-delete-problem]');if(deleteProblem){const p=state.problems.find(x=>x.id===deleteProblem.dataset.deleteProblem);if(p&&confirm('Remove '+p.name+' from the problem log?')){state.problems=state.problems.filter(x=>x.id!==p.id);state.solved=state.solved.filter(n=>String(n).toLowerCase()!==p.name.toLowerCase());save()}}
 });
 document.getElementById('saveReflection').onclick=()=>{
- const text=document.getElementById('reflection').value.trim(),hours=Number(document.getElementById('hoursInput').value);
+ const reflection=document.getElementById('reflection').value.trim(),mood=document.getElementById('reviewMood')?.value||'',wins=document.getElementById('reviewWins')?.value.trim()||'',hours=Number(document.getElementById('hoursInput').value);\n const text=[mood?'Mood: '+mood:'',wins?'Wins / blockers: '+wins:'',reflection].filter(Boolean).join('\\n\\n');
  if(!text){toast('Add a short reflection first.');return}
  if(!Number.isFinite(hours)||hours<0||hours>16){toast('Enter focused hours between 0 and 16.');return}
  const old=state.reflections.find(r=>r.isoDate===selectedDate);
