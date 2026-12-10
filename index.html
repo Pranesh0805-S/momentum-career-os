@@ -12,6 +12,12 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="glass-tokens.css" />
   <link rel="stylesheet" href="liquid-glass.css" />
+  <link rel="stylesheet" href="design-system.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta property="og:title" content="Momentum — Personal Career OS" />
+  <meta property="og:description" content="A focused workspace for learning, building and moving your career forward." />
 </head>
 <body>
   <canvas id="cursorShaderCanvas" class="cursor-shader-canvas" aria-hidden="true"></canvas>
@@ -21,29 +27,32 @@
         <span class="brand-mark">m.</span>
         <span><strong>momentum</strong><small>PERSONAL CAREER OS</small></span>
       </a>
-      <div class="side-label">WORKSPACE</div>
-      <nav class="nav-list" aria-label="Main navigation">
-        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
-        <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span> Daily planner</button>
-        <button class="nav-item" data-view="roadmap"><span class="nav-icon">⌁</span> 8-week roadmap</button>
-        <button class="nav-item" data-view="learning"><span class="nav-icon">▤</span> Learning tracker</button>
-        <button class="nav-item" data-view="projects"><span class="nav-icon">⌘</span> Projects & GitHub</button>
-        <button class="nav-item" data-view="leetcode"><span class="nav-icon">⌗</span> DSA practice</button>
-        <button class="nav-item" data-view="jobs"><span class="nav-icon">↗</span> Job pipeline</button>
-        <button class="nav-item" data-view="review"><span class="nav-icon">◷</span> Weekly review</button>
-      </nav>
+      <div class="nav-group"><span class="nav-group-label">Plan</span>
+        <button class="nav-item active" data-view="overview" title="Overview" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+        <button class="nav-item" data-view="planner" title="Daily planner"><i data-lucide="calendar-days"></i><span>Daily planner</span></button>
+        <button class="nav-item" data-view="roadmap" title="8-week roadmap"><i data-lucide="route"></i><span>8-week roadmap</span></button>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Grow</span>
+        <button class="nav-item" data-view="learning" title="Learning tracker"><i data-lucide="graduation-cap"></i><span>Learning tracker</span></button>
+        <button class="nav-item" data-view="leetcode" title="DSA practice"><i data-lucide="braces"></i><span>DSA practice</span></button>
+        <button class="nav-item" data-view="projects" title="Projects & GitHub"><i data-lucide="folder-git-2"></i><span>Projects & GitHub</span></button>
+      </div>
+      <div class="nav-group"><span class="nav-group-label">Career</span>
+        <button class="nav-item" data-view="jobs" title="Job pipeline"><i data-lucide="briefcase-business"></i><span>Job pipeline</span></button>
+        <button class="nav-item" data-view="review" title="Weekly review"><i data-lucide="chart-no-axes-combined"></i><span>Weekly review</span></button>
+      </div>
       <div class="sidebar-bottom">
-        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Local-first workspace</strong><small>Saved on this device only</small></div></div>
-        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings & backup</button>
-        <div class="profile-mini"><div class="avatar">PS</div><div><strong>Pranesh</strong><small>8-week focus · Dec 11</small></div></div>
+        <button class="local-status" type="button" title="Your progress is stored in this browser"><span class="privacy-dot"></span><span>Saved locally</span><i data-lucide="info"></i></button>
+        <button class="nav-item" data-view="settings" title="Settings & backup"><i data-lucide="settings-2"></i><span>Settings & backup</span></button>
+        <button class="profile-menu" id="profileMenu" aria-label="Open profile menu"><span class="avatar">PS</span><span class="profile-copy"><strong>Pranesh</strong><small>Personal workspace</small></span><i data-lucide="chevron-up-down"></i></button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation" aria-expanded="false">☰</button>
-        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
-        <div class="top-actions"><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task">＋</button></div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
+        <div class="top-title"><strong id="crumb">Overview</strong><span id="pageSubtitle">Your progress, in one place.</span></div>
+        <div class="top-actions"><button class="command-trigger" id="commandTrigger"><i data-lucide="search"></i><span>Search anything</span><kbd>⌘ K</kbd></button><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task" aria-label="Add a task"><i data-lucide="plus"></i></button></div>
       </header>
 
       <section class="view active" id="view-overview">
@@ -142,11 +151,14 @@
       <footer class="footer"><span>Momentum <b>·</b> Personal Career OS</span><span>Progress over noise.</span></footer>
     </main>
   </div>
+  <nav class="mobile-tabs" aria-label="Quick navigation"><button data-view="overview" class="active" aria-label="Overview"><i data-lucide="house"></i><span>Home</span></button><button data-view="planner" aria-label="Planner"><i data-lucide="calendar-days"></i><span>Plan</span></button><button data-view="learning" aria-label="Learning"><i data-lucide="graduation-cap"></i><span>Learn</span></button><button data-view="jobs" aria-label="Jobs"><i data-lucide="briefcase-business"></i><span>Career</span></button><button id="mobileMore" aria-label="More pages"><i data-lucide="ellipsis"></i><span>More</span></button></nav><div class="more-sheet" id="moreSheet"><button data-view="roadmap">8-week roadmap</button><button data-view="projects">Projects & GitHub</button><button data-view="leetcode">DSA practice</button><button data-view="review">Weekly review</button><button data-view="settings">Settings & backup</button></div>
   <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close navigation"></button>
 
   <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status"></div><section class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-label="Command palette"><div class="palette-panel"><div class="palette-search"><i data-lucide="search"></i><input id="paletteInput" placeholder="Jump to a page or run an action…" autocomplete="off"><kbd>ESC</kbd></div><div class="palette-results" id="paletteResults"></div><div class="palette-footer"><span>↑↓ Navigate</span><span>↵ Select</span><span>Esc Close</span></div></div></section>
   <script src="app.js"></script>
+  <script src="productivity-ui.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <script src="kinetic-motion.js"></script>
   <script src="spatial-motion.js"></script>
 </body>
