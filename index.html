@@ -11,8 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="glass-tokens.css" />
+  <link rel="stylesheet" href="liquid-glass.css" />
 </head>
 <body>
+  <canvas id="cursorShaderCanvas" class="cursor-shader-canvas" aria-hidden="true"></canvas>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="Momentum home">
@@ -45,20 +47,21 @@
       </header>
 
       <section class="view active" id="view-overview">
-        <div class="page-heading">
-          <div><div class="eyebrow" id="overviewDateLabel">PROGRAMME · DAY 01</div><h1>Make today count<span>.</span></h1><p class="subheading">A steady system for learning deeply, building useful things and moving your career forward.</p></div>
-          <div class="week-chip" id="weekChip"><span class="chip-dot"></span> WEEK 01 <strong>FOUNDATION</strong></div>
-        </div>
-        <div class="welcome-strip"><div><span class="strip-kicker">YOUR NORTH STAR</span><strong>Become a stronger engineer. Build proof. Find the right role.</strong><p>Seven focused hours are enough when the work is intentional.</p></div><div class="strip-date"><small>PROGRAMME START</small><strong id="programmeStartDate">11 <span>DEC</span></strong><small>2026</small></div></div>
+        <section class="command-hero liquid-glass-card">
+          <div class="command-copy"><div class="hero-overline"><span class="live-signal"></span> PERSONAL CAREER OS <span class="hero-divider">/</span> YOUR NORTH STAR</div>
+            <h1>Make today count<span>.</span></h1><p class="command-north-star">Become a stronger engineer. Build proof. Find the right role.</p>
+            <div class="programme-track"><div class="programme-track-meta"><span>8-WEEK PROGRAMME</span><strong id="weekChip"><span class="chip-dot"></span> WEEK 01 · FOUNDATION</strong></div><div class="programme-track-rail"><i id="programmeProgress"></i></div></div>
+          </div><div class="command-day"><span id="overviewDateLabel">DAY 01 · 11 DEC 2026</span><strong id="programmeStartDate">11 <small>DEC 2026</small></strong><span class="day-caption">DAY OF THE PROGRAMME</span></div>
+        </section>
 
-        <div class="stat-grid">
+        <div class="stat-grid metric-strip">
           <article class="stat-card"><div class="stat-top"><span>Weekly focus</span><span class="stat-icon blue">◷</span></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
           <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><span class="stat-icon green">✓</span></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted">Across your active plan</small></article>
           <article class="stat-card"><div class="stat-top"><span>DSA solved</span><span class="stat-icon amber">⌗</span></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 40 in eight weeks</small></article>
           <article class="stat-card"><div class="stat-top"><span>Applications</span><span class="stat-icon violet">↗</span></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Target: quality over volume</small></article>
         </div>
 
-        <div class="content-grid">
+        <div class="content-grid execution-grid">
           <section class="panel today-panel">
             <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner ↗</button></div>
             <div id="todayTasks" class="task-list"></div>
@@ -71,7 +74,7 @@
             <button class="secondary-button full" data-goto="projects">View project priorities</button>
           </section>
         </div>
-        <div class="bottom-grid">
+        <div class="bottom-grid overview-lower-grid">
           <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">Full roadmap ↗</button></div><div class="week-rhythm" id="weekRhythm"></div></section>
           <section class="panel"><div class="panel-heading"><div><span class="eyebrow">KEEP IT REAL</span><h2>Daily check-in</h2></div></div><p class="muted checkin-copy">At the end of the day, record what actually happened. Partial progress counts; unfinished tasks can move forward.</p><button class="primary-button" data-goto="review">Log today's progress</button></section>
         </div>
@@ -145,5 +148,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
   <script src="kinetic-motion.js"></script>
+  <script src="spatial-motion.js"></script>
 </body>
 </html>
