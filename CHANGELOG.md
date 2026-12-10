@@ -1,5 +1,11 @@
 # Momentum redesign changelog
 
+## LearnHarness live sync (plugin v1.1.0)
+- Plugin backend now runs a token-protected server on 127.0.0.1 (allowed origin: the Momentum site) with code-based pairing, hashed tokens, rate-limited pairing and Host/Origin checks.
+- New Momentum `bridge.js`: Connect dialog, Sync now, auto-sync on open/every 5 minutes, and Disconnect. Manual JSON import/export is unchanged.
+- Plugin view gains a "Connect Momentum" card (pairing code, paired browsers, new code, disconnect all).
+- Added `integrations/learnharness-momentum/test/bridge.test.cjs` (10 tests: `node --test integrations/learnharness-momentum/test/bridge.test.cjs`).
+
 ## Performance and stability fixes
 - Fixed an infinite icon-render loop that froze the page: `createIcons()` re-processed its own SVG output and re-triggered the MutationObservers. Icons now come from a local `icons.js` (8 KB) that only upgrades `<i data-lucide>` placeholders; icon refreshes are debounced.
 - Removed the render-blocking, unpinned `unpkg.com/lucide@latest` script and the Google Fonts request. Inter and IBM Plex Mono (latin) are self-hosted in `fonts/`; scripts load with `defer`.

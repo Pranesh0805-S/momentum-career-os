@@ -116,21 +116,25 @@ function renderLearnHarness(){
  document.getElementById('learnHarnessMetrics').innerHTML=[['Sessions imported',lh.sessions.length],['Concepts captured',lh.concepts.length],['Reasoning chains',lh.chains.length]].map(x=>'<div class="lh-metric"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  document.getElementById('learnHarnessSessions').innerHTML=lh.sessions.slice().sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')).slice(0,5).map(s=>'<article class="lh-record"><strong>'+esc(s.title||'Untitled session')+'</strong><small>'+esc(s.kind||'teaching')+' · '+esc(s.updatedAt?new Date(s.updatedAt).toLocaleDateString('en-IN'):'Date unavailable')+' · '+Number(s.messageCount||0)+' messages</small></article>').join('')||'<p class="muted tiny">No LearnHarness sessions imported yet.</p>';
  document.getElementById('learnHarnessConcepts').innerHTML=lh.concepts.slice(0,8).map(n=>'<article class="lh-record"><strong>'+esc(n.name||'Concept')+'</strong><small>'+esc(n.statement||'')+'</small></article>').join('')||'<p class="muted tiny">Your imported knowledge graph concepts will appear here.</p>';
+ window.momentumBridge?.paint?.();
+}
+function buildMomentumLearningPlan(){
+ const tasks=state.tasks.filter(t=>t.date===selectedDate&&['Course','Research','Practice'].includes(t.category)).map(t=>({title:t.title,description:t.description,category:t.category,time:t.time,done:t.done}));
+ return {schema:'momentum-learning-plan',version:1,exportedAt:new Date().toISOString(),programme:{name:'Momentum 8-week learning programme',startDate:START,selectedDate},focus:tasks,learning:state.learning.map(({id,name,type,progress,status,detail})=>({id,name,type,progress,status,detail})),topics:state.topics.map(t=>({name:t[0],week:t[1]}))};
 }
 function exportMomentumLearningPlan(){
- const tasks=state.tasks.filter(t=>t.date===selectedDate&&['Course','Research','Practice'].includes(t.category)).map(t=>({title:t.title,description:t.description,category:t.category,time:t.time,done:t.done}));
- const plan={schema:'momentum-learning-plan',version:1,exportedAt:new Date().toISOString(),programme:{name:'Momentum 8-week learning programme',startDate:START,selectedDate},focus:tasks,learning:state.learning.map(({id,name,type,progress,status,detail})=>({id,name,type,progress,status,detail})),topics:state.topics.map(t=>({name:t[0],week:t[1]}))};
- downloadJson(plan,'momentum-learning-plan-'+selectedDate+'.json');
+ downloadJson(buildMomentumLearningPlan(),'momentum-learning-plan-'+selectedDate+'.json');
  toast('Learning plan exported for LearnHarness.');
 }
-function importLearnHarnessBundle(raw){
+function importLearnHarnessBundle(raw,opts={}){
  if(!raw||raw.schema!=='momentum-learnharness-progress'||raw.version!==1||!Array.isArray(raw.sessions)||!Array.isArray(raw.concepts)||!Array.isArray(raw.chains))throw new Error('This is not a supported LearnHarness progress export.');
  const old=state.learnHarness||structuredClone(defaults.learnHarness);
  const sessions=new Map(old.sessions.map(x=>[x.id,x]));raw.sessions.forEach(x=>{if(x&&typeof x.id==='string')sessions.set(x.id,x)});
  const concepts=new Map(old.concepts.map(x=>[x.id,x]));raw.concepts.forEach(x=>{if(x&&typeof x.id==='string')concepts.set(x.id,x)});
  const chains=new Map(old.chains.map(x=>[x.id,x]));raw.chains.forEach(x=>{if(x&&typeof x.id==='string')chains.set(x.id,x)});
  state.learnHarness={...old,lastSyncAt:raw.exportedAt||new Date().toISOString(),sourceVersion:raw.version,sessions:[...sessions.values()],concepts:[...concepts.values()],chains:[...chains.values()]};
- save();toast('LearnHarness progress imported. Existing course progress was preserved.');
+ save();if(!opts.quiet)toast('LearnHarness progress imported. Existing course progress was preserved.');
+ return {sessions:state.learnHarness.sessions.length,concepts:state.learnHarness.concepts.length,chains:state.learnHarness.chains.length};
 }
 function downloadJson(data,filename){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function renderProjects(){document.getElementById('projectGrid').innerHTML=state.projects.map(p=>'<article class="project-card"><div class="project-card-top"><span class="task-tag">'+esc(p.repo)+'</span><span class="priority '+(p.priority==='Medium'?'medium':'')+'">'+esc(p.priority)+' priority</span></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.detail)+'</p><div class="milestone"><small>NEXT MILESTONE</small><strong>'+esc(p.next)+'</strong></div><div class="project-link"><a class="table-link" target="_blank" rel="noreferrer" href="https://github.com/Pranesh0805-S/'+encodeURIComponent(p.repo)+'">Open repository ↗</a></div></article>').join('')}

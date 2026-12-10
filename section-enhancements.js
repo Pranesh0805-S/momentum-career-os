@@ -101,7 +101,7 @@
  const lhStatus=$('#lhSyncStatus');
  if(lhStatus){
   lhStatus.classList.add('connection-status');
-  const connect=document.createElement('button');connect.className='secondary-button lh-connect';connect.textContent='Connect';connect.addEventListener('click',()=>$('#importLearnHarness')?.click());
+  const connect=document.createElement('button');connect.className='secondary-button lh-connect';connect.id='lhConnectBtn';connect.textContent='Connect';
   lhStatus.after(connect);
   const actions=$('.lh-bridge-actions');
   if(actions){const menu=document.createElement('details');menu.className='learning-actions-menu';menu.innerHTML='<summary>Manage learning data</summary><div class="learning-actions-popover"></div>';const pop=menu.querySelector('.learning-actions-popover');[...actions.children].forEach(el=>pop.append(el));actions.replaceWith(menu)}

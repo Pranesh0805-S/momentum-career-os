@@ -57,3 +57,9 @@ html,body{overflow-x:clip}
 /* 8. Respect reduced motion and keep focus visible. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* LearnHarness live connection */
+.bridge-steps{margin:14px 0;padding-left:20px;color:var(--text-secondary);font-size:13px;line-height:1.7}
+#bridgeCode{font:600 22px/1.3 var(--font-mono,ui-monospace,monospace);letter-spacing:.2em;text-align:center}
+.connection-status.is-live::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--success,#3fb97c)}
+.lh-connect{white-space:nowrap;flex:none}

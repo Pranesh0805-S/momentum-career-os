@@ -14,6 +14,14 @@ export function activate(ctx) {
             <h1>Momentum <span>×</span> LearnHarness</h1>
             <p>Keep your learning plan close to the teaching and practice that make it real.</p>
           </header>
+          <section class="mb-card" id="mb-live">
+            <div class="mb-card-head"><div><div class="mb-kicker">LIVE CONNECTION</div><h2>Connect Momentum</h2></div><span class="mb-pill" id="mb-live-status">Starting…</span></div>
+            <p class="mb-muted">Open Momentum → Learning tracker → <strong>Connect</strong> and type this code. After pairing, Momentum can sync with one click while LearnHarness is open on this computer.</p>
+            <div class="mb-code" id="mb-code" aria-live="polite">——— ———</div>
+            <p class="mb-note" id="mb-live-note"></p>
+            <div class="mb-actions"><button id="mb-new-code" class="mb-secondary">New code</button><button id="mb-revoke" class="mb-secondary">Disconnect all browsers</button></div>
+            <ul class="mb-list" id="mb-paired"></ul>
+          </section>
           <section class="mb-card">
             <div class="mb-card-head"><div><div class="mb-kicker">FROM MOMENTUM</div><h2>Your learning focus</h2></div><span class="mb-pill" id="mb-plan-status">Checking plan</span></div>
             <div id="mb-plan-content" class="mb-muted">Loading your imported plan…</div>
@@ -135,7 +143,44 @@ export function activate(ctx) {
       }, { signal });
 
       refreshPlan();
-      return () => { container.replaceChildren(); };
+      const liveStatus = container.querySelector('#mb-live-status');
+      const codeEl = container.querySelector('#mb-code');
+      const liveNote = container.querySelector('#mb-live-note');
+      const pairedList = container.querySelector('#mb-paired');
+      function renderBridge(info) {
+        if (!info || !info.running) {
+          liveStatus.textContent = 'Offline';
+          codeEl.textContent = '—';
+          liveNote.textContent = info?.error ? 'Live sync could not start: ' + info.error + ' Manual file import/export still works.' : 'Live sync is not running. Manual file import/export still works.';
+          pairedList.replaceChildren();
+          return;
+        }
+        const paired = info.pairedBrowsers || [];
+        liveStatus.textContent = paired.length ? 'Paired · ' + paired.length : 'Ready to pair';
+        codeEl.textContent = info.code.slice(0, 3) + ' ' + info.code.slice(3);
+        const minutes = Math.max(0, Math.round((new Date(info.codeExpiresAt) - Date.now()) / 60000));
+        liveNote.textContent = 'Listening on 127.0.0.1:' + info.port + ' (this computer only). Code changes after each pairing and in about ' + minutes + ' min.';
+        pairedList.replaceChildren(...paired.map((item) => {
+          const li = document.createElement('li');
+          li.textContent = item.origin + ' · paired ' + new Date(item.createdAt).toLocaleDateString() + (item.lastUsedAt ? ' · last sync ' + new Date(item.lastUsedAt).toLocaleString() : '');
+          return li;
+        }));
+      }
+      async function refreshBridge() {
+        try { renderBridge(await ctx.call('get-bridge-info', {})); }
+        catch (error) { renderBridge({ running: false, error: error.message || String(error) }); }
+      }
+      container.querySelector('#mb-new-code').addEventListener('click', async () => {
+        try { renderBridge(await ctx.call('new-pairing-code', {})); } catch (error) { message.textContent = error.message || 'Could not create a new code.'; }
+      }, { signal });
+      container.querySelector('#mb-revoke').addEventListener('click', async () => {
+        try { renderBridge(await ctx.call('revoke-all-browsers', {})); message.textContent = 'All paired browsers were disconnected.'; }
+        catch (error) { message.textContent = error.message || 'Could not disconnect browsers.'; }
+      }, { signal });
+      const bridgeTimer = setInterval(refreshBridge, 5000);
+
+      refreshBridge();
+      return () => { clearInterval(bridgeTimer); container.replaceChildren(); };
     }
   });
 
