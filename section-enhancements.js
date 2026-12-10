@@ -44,7 +44,7 @@
    const toggle=document.createElement('div');toggle.className='view-toggle';toggle.innerHTML='<button class="active" data-jobs-view="table">Table</button><button data-jobs-view="board">Board</button>';head.append(toggle);
    const wrap=jobsTable.closest('.table-wrap'),board=document.createElement('div');board.className='jobs-board';board.hidden=true;wrap.after(board);
    function renderBoard(){
-    const rows=$$ ('#jobRows tr').filter(r=>r.querySelector('[data-job-status]'));
+    const rows=$('#jobRows tr').filter(r=>r.querySelector('[data-job-status]'));
     const columns=[['Pending','Saved'],['Applied','Applied'],['Shortlisted','Interview'],['Interview','Interview'],['Rejected','Rejected']];
     board.innerHTML=[['Pending','Saved'],['Applied','Applied'],['Interview','Interview'],['Rejected','Rejected']].map(([status,title])=>{
      const cards=rows.filter(r=>{const s=r.querySelector('[data-job-status]')?.value;return status==='Interview'?['Shortlisted','Interview'].includes(s):s===status});
