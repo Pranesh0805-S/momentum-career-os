@@ -36,6 +36,18 @@ export function activate(ctx) {
       const message = container.querySelector('#mb-message');
       let plan = null;
 
+      function makePrompt() {
+        if (!plan) return '';
+        return [
+          'Teach me the next learning task from my Momentum programme.',
+          'Programme: ' + (plan.programme?.name || 'Momentum learning programme'),
+          'Date: ' + (plan.programme?.selectedDate || 'not specified'),
+          'Focus:',
+          ...(plan.focus || []).map((item) => '- ' + (item.title || 'Learning task') + ': ' + (item.description || '') + (item.done ? ' [already completed]' : '')),
+          'Use a probe → plan → teach approach. Check my understanding and finish with a small practical exercise.'
+        ].join('\\n');
+      }
+
       function renderPlan(value) {
         plan = value;
         if (!value) {
@@ -66,7 +78,10 @@ export function activate(ctx) {
         const summary = document.createElement('p');
         summary.className = 'mb-muted';
         summary.textContent = learning.length + ' learning items · ' + topics.length + ' queued topics';
-        planContent.replaceChildren(title, list, summary);
+        const promptPreview = document.createElement('pre');
+        promptPreview.className = 'mb-prompt';
+        promptPreview.textContent = makePrompt();
+        planContent.replaceChildren(title, list, summary, promptPreview);
         copyButton.disabled = false;
       }
 
@@ -91,14 +106,7 @@ export function activate(ctx) {
 
       copyButton.addEventListener('click', async () => {
         if (!plan) return;
-        const prompt = [
-          'Teach me the next learning task from my Momentum programme.',
-          'Programme: ' + (plan.programme?.name || 'Momentum learning programme'),
-          'Date: ' + (plan.programme?.selectedDate || 'not specified'),
-          'Focus:',
-          ...(plan.focus || []).map((item) => '- ' + (item.title || 'Learning task') + ': ' + (item.description || '') + (item.done ? ' [already completed]' : '')),
-          'Use a probe → plan → teach approach. Check my understanding and finish with a small practical exercise.'
-        ].join('\\n');
+        const prompt = makePrompt();
         try { await navigator.clipboard.writeText(prompt); message.textContent = 'Learning prompt copied. Start a Teach session and paste it into the composer.'; }
         catch { message.textContent = 'Clipboard unavailable. Select and copy the learning prompt from the plan details.'; }
       }, { signal });
