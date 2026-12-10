@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b2b" />
+  <meta name="description" content="A personal learning, project and career development workspace." />
+  <title>Momentum — Personal Career OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Momentum home">
+        <span class="brand-mark">m.</span>
+        <span><strong>momentum</strong><small>PERSONAL CAREER OS</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span> Daily planner</button>
+        <button class="nav-item" data-view="roadmap"><span class="nav-icon">⌁</span> 8-week roadmap</button>
+        <button class="nav-item" data-view="learning"><span class="nav-icon">▤</span> Learning tracker</button>
+        <button class="nav-item" data-view="projects"><span class="nav-icon">⌘</span> Projects & GitHub</button>
+        <button class="nav-item" data-view="leetcode"><span class="nav-icon">⌗</span> DSA practice</button>
+        <button class="nav-item" data-view="jobs"><span class="nav-icon">↗</span> Job pipeline</button>
+        <button class="nav-item" data-view="review"><span class="nav-icon">◷</span> Weekly review</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Private by design</strong><small>Data stays in this browser</small></div></div>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings & backup</button>
+        <div class="profile-mini"><div class="avatar">PS</div><div><strong>Pranesh</strong><small>8-week focus · Dec 11</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Overview</strong></div>
+        <div class="top-actions"><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task">＋</button></div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="page-heading">
+          <div><div class="eyebrow">FRIDAY, DECEMBER 11 · DAY 01</div><h1>Make today count<span>.</span></h1><p class="subheading">A steady system for learning deeply, building useful things and moving your career forward.</p></div>
+          <div class="week-chip"><span class="chip-dot"></span> WEEK 01 <strong>FOUNDATION</strong></div>
+        </div>
+        <div class="welcome-strip"><div><span class="strip-kicker">YOUR NORTH STAR</span><strong>Become a stronger engineer. Build proof. Find the right role.</strong><p>Seven focused hours are enough when the work is intentional.</p></div><div class="strip-date"><small>PROGRAMME START</small><strong>11 <span>DEC</span></strong><small>2026</small></div></div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Weekly focus</span><span class="stat-icon blue">◷</span></div><strong id="hoursStat">0h <small>/ 35h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Logged productive hours</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Tasks completed</span><span class="stat-icon green">✓</span></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted">Across your active plan</small></article>
+          <article class="stat-card"><div class="stat-top"><span>DSA solved</span><span class="stat-icon amber">⌗</span></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 40 in eight weeks</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Applications</span><span class="stat-icon violet">↗</span></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Target: quality over volume</small></article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel today-panel">
+            <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner ↗</button></div>
+            <div id="todayTasks" class="task-list"></div>
+          </section>
+          <section class="panel focus-panel">
+            <div class="panel-heading"><div><span class="eyebrow">CURRENT PRIORITY</span><h2>Build with intent</h2></div><span class="status-tag">IN FOCUS</span></div>
+            <div class="focus-project"><div class="project-symbol">AG</div><div><strong>Agent Guard</strong><small>AI security · benchmark & evaluation</small></div></div>
+            <p class="focus-copy">Complete the independent evaluation and report both blocked attacks and harmless tasks correctly. A trustworthy result is more valuable than a flashy claim.</p>
+            <div class="focus-footer"><span>Project milestone</span><strong>Week 1 assessment</strong></div>
+            <button class="secondary-button full" data-goto="projects">View project priorities</button>
+          </section>
+        </div>
+        <div class="bottom-grid">
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">Full roadmap ↗</button></div><div class="week-rhythm" id="weekRhythm"></div></section>
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">KEEP IT REAL</span><h2>Daily check-in</h2></div></div><p class="muted checkin-copy">At the end of the day, record what actually happened. Partial progress counts; unfinished tasks can move forward.</p><button class="primary-button" data-goto="review">Log today's progress</button></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-planner">
+        <div class="page-heading compact"><div><div class="eyebrow">DAY 01 · FRIDAY, DECEMBER 11</div><h1>Daily planner<span>.</span></h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">＋ Add task</button></div>
+        <div class="planner-summary"><div><small>DAILY FOCUS</small><strong>Foundation & assessment</strong><span>Course start · C++ DSA · GitHub review · career pipeline</span></div><div class="summary-hours"><strong>7.5h</strong><small>PLANNED FOCUS</small></div></div>
+        <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><h2>Schedule</h2><span class="muted">9:00 AM — 6:00 PM</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel"><span class="eyebrow">SUCCESS LOOKS LIKE</span><h2>Five tangible outputs</h2><ol><li>Course curriculum reviewed and first lesson started.</li><li>One C++ DSA problem attempted.</li><li>Three repositories assessed.</li><li>Two suitable job opportunities reviewed.</li><li>One DevMate milestone written down.</li></ol><div class="note-box">Don't rush through tasks just to tick boxes. Record honest progress.</div></aside></div>
+      </section>
+
+      <section class="view" id="view-roadmap">
+        <div class="page-heading compact"><div><div class="eyebrow">DEC 11, 2026 — FEB 04, 2027</div><h1>Eight-week roadmap<span>.</span></h1><p class="subheading">One coherent progression. Weekly outcomes matter more than a crowded calendar.</p></div></div>
+        <div class="roadmap-list" id="roadmapList"></div>
+      </section>
+
+      <section class="view" id="view-learning">
+        <div class="page-heading compact"><div><div class="eyebrow">COURSES & TECHNICAL EXPLORATION</div><h1>Learning tracker<span>.</span></h1><p class="subheading">Learn a concept, implement it, then record what you can explain independently.</p></div><button class="primary-button" id="addLearningBtn">＋ Add learning item</button></div>
+        <div class="learning-grid" id="learningGrid"></div>
+        <section class="panel topic-panel"><div class="panel-heading"><div><span class="eyebrow">SEQUENCED TECHNICAL RESEARCH</span><h2>Topic queue</h2></div><span class="muted">One primary topic at a time</span></div><div id="topicQueue"></div></section>
+      </section>
+
+      <section class="view" id="view-projects">
+        <div class="page-heading compact"><div><div class="eyebrow">BUILD · TEST · DOCUMENT · SHIP</div><h1>Projects & GitHub<span>.</span></h1><p class="subheading">Improve the work you already have before adding another repository.</p></div></div>
+        <div class="project-callout"><strong>Portfolio rule</strong><span>Every active project needs one measurable next milestone, not a vague “keep improving”.</span></div>
+        <div class="project-grid" id="projectGrid"></div>
+      </section>
+
+      <section class="view" id="view-leetcode">
+        <div class="page-heading compact"><div><div class="eyebrow">C++ · PROGRESSIVE DSA</div><h1>Problem-solving practice<span>.</span></h1><p class="subheading">Start with patterns. Build the habit of explaining your approach before coding.</p></div><button class="primary-button" id="addProblemBtn">＋ Log problem</button></div>
+        <div class="dsa-overview"><div><small>PROBLEMS SOLVED</small><strong id="dsaCountLarge">0</strong><span>Target: 40 over eight weeks</span></div><div class="dsa-progress"><div class="progress-track"><i id="dsaLargeBar"></i></div><small id="dsaPercent">0% of target</small></div><div class="dsa-language">C++ <small>PRIMARY LANGUAGE</small></div></div>
+        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
+        <div class="panel concept-panel"><span class="eyebrow">CURRENT CONCEPT</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum ↗</a></div>
+      </section>
+
+      <section class="view" id="view-jobs">
+        <div class="page-heading compact"><div><div class="eyebrow">TARGETED APPLICATIONS</div><h1>Job pipeline<span>.</span></h1><p class="subheading">A small number of well-matched applications beats random volume.</p></div><button class="primary-button" id="addJobBtn">＋ Add opportunity</button></div>
+        <div class="job-stats" id="jobStats"></div>
+        <div class="panel"><div class="panel-heading"><h2>Applications & opportunities</h2><span class="muted">Keep the original job link and status current.</span></div><div class="table-wrap"><table><thead><tr><th>Role / company</th><th>Location</th><th>Fit</th><th>Status</th><th>Next action</th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
+        <div class="target-roles"><span class="eyebrow">ROLE TRACKS</span><div><strong>Software & backend</strong><small>Software Developer · Backend · Full-stack</small></div><div><strong>AI & data</strong><small>AI / LLM Engineer · Python · Data Analyst</small></div><div><strong>Quality engineering</strong><small>Software Testing · QA Engineer</small></div></div>
+      </section>
+
+      <section class="view" id="view-review">
+        <div class="page-heading compact"><div><div class="eyebrow">REFLECT · ADJUST · CONTINUE</div><h1>Weekly review<span>.</span></h1><p class="subheading">Review evidence, not intentions. A missed day is a scheduling signal, not a failure.</p></div></div>
+        <div class="review-grid"><div class="panel"><span class="eyebrow">WEEKLY SCORECARD</span><h2>What moved forward?</h2><div id="reviewMetrics"></div></div><div class="panel"><span class="eyebrow">DAILY CHECK-IN</span><h2>Record your day</h2><label for="reflection">What did you complete, partially complete, or learn?</label><textarea id="reflection" rows="6" placeholder="Be specific. Include links, problem names, lesson numbers or blockers."></textarea><label for="hoursInput">Focused hours today</label><input id="hoursInput" type="number" min="0" max="16" step="0.25" placeholder="e.g. 6.5"><button class="primary-button full" id="saveReflection">Save check-in</button><p class="muted tiny" id="savedNote"></p></div></div>
+        <div class="panel review-history"><div class="panel-heading"><h2>Recent check-ins</h2></div><div id="reflectionHistory"></div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-heading compact"><div><div class="eyebrow">YOUR DATA · YOUR CONTROL</div><h1>Settings & backup<span>.</span></h1><p class="subheading">Momentum stores your progress locally in this browser. Back it up when you switch devices.</p></div></div>
+        <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">↓ Export backup</button><label class="file-button">↑ Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>11 Dec 2026</strong></div><div class="setting-row"><span>Working window</span><strong>9:00 AM – 6:00 PM</strong></div><div class="setting-row"><span>Daily focus target</span><strong>7–8 hours</strong></div><div class="setting-row"><span>LeetCode language</span><strong>C++</strong></div><div class="setting-row"><span>Review day</span><strong>Sunday</strong></div></div></div>
+        <div class="panel danger-panel"><h2>Reset local data</h2><p class="muted">This removes the saved progress from this browser. Export a backup first.</p><button class="danger-button" id="resetData">Reset progress</button></div>
+      </section>
+      <footer class="footer"><span>Momentum <b>·</b> Personal Career OS</span><span>Progress over noise.</span></footer>
+    </main>
+  </div>
+
+  <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
