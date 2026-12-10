@@ -273,3 +273,21 @@ dialog[open]{animation:dialogIn .2s ease both}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* LearnHarness bridge */
+.lh-bridge-panel{margin:16px 0 18px}
+.lh-bridge-panel .panel-heading{align-items:flex-start}
+.lh-bridge-panel .panel-heading>div{max-width:720px}
+.lh-bridge-panel .panel-heading h2{margin:5px 0 6px}
+.lh-bridge-panel .panel-heading p{margin:0;line-height:1.6}
+.lh-bridge-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.lh-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.lh-metric{border:1px solid var(--border);border-radius:12px;padding:13px 14px;background:var(--surface-soft)}
+.lh-metric small,.lh-record small{display:block;color:var(--muted);font-size:10px;line-height:1.55}
+.lh-metric strong{display:block;font:700 23px Manrope;color:var(--ink);margin-top:5px}
+.lh-imported-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.lh-record-list{display:grid;gap:7px;margin-top:9px}
+.lh-record{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.lh-record strong{display:block;font-size:11px;line-height:1.45;color:var(--ink)}
+.lh-record small{margin-top:3px;overflow-wrap:anywhere}
+@media(max-width:620px){.lh-metrics{gap:7px}.lh-metric{padding:11px 9px}.lh-metric strong{font-size:19px}.lh-imported-grid{grid-template-columns:1fr}.lh-bridge-actions>*{flex:1 1 100%}}

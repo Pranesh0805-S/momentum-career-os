@@ -59,3 +59,26 @@ For secure multi-device sync, add real authentication and a server-side database
 - LeetCode target: approximately 40 problems over eight weeks
 
 The roadmap is a planning baseline and should be adjusted based on actual progress and job interviews.
+
+## LearnHarness integration (V1)
+
+A manual, local-first bridge is included under `integrations/learnharness-momentum/`.
+
+- Momentum exports the selected day's learning focus and the current learning/topic tracker as `momentum-learning-plan-*.json`.
+- The LearnHarness community plugin imports that plan, displays its learning focus and lets you copy a prompt into a Teach session.
+- LearnHarness exports session metadata plus knowledge-graph propositions and reasoning chains as `learnharness-progress-*.json`.
+- Momentum imports those records into a separate LearnHarness panel. Imports merge by stable session/concept/chain IDs and do not overwrite course progress.
+- Full chat transcripts, attachments, provider credentials and model settings are not included in the progress export.
+
+### Install the LearnHarness plugin
+
+1. In LearnHarness, open Settings → Community plugins and copy the plugins directory path.
+2. Create a folder named `momentum-bridge` inside that directory.
+3. Copy the contents of `integrations/learnharness-momentum/dist/` into `momentum-bridge/dist/` so that `manifest.json`, `main.js`, `backend.cjs` and `styles.css` are directly inside `dist/`.
+4. Return to Community plugins, refresh the list, enable **Momentum Learning Bridge**, then restart LearnHarness.
+5. Open the Momentum sidebar action. Import a learning plan exported from Momentum.
+6. After a learning session, choose **Export progress for Momentum** and import that JSON in Momentum → Learning tracker.
+
+The plugin is trusted local code with the permissions LearnHarness grants to plugins. Review the three plugin files before enabling it. The integration is manual by design; it does not run a public endpoint or transmit data to Momentum's Vercel deployment. Each application retains its own local records.
+
+See `integrations/learnharness-momentum/README.md` for the file contract, privacy notes and troubleshooting.

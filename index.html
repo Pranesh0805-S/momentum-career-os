@@ -90,6 +90,17 @@
       <section class="view" id="view-learning">
         <div class="page-heading compact"><div><div class="eyebrow">COURSES & TECHNICAL EXPLORATION</div><h1>Learning tracker<span>.</span></h1><p class="subheading">Learn a concept, implement it, then record what you can explain independently.</p></div><button class="primary-button" id="addLearningBtn">＋ Add learning item</button></div>
         <div class="learning-grid" id="learningGrid"></div>
+        <section class="panel lh-bridge-panel">
+          <div class="panel-heading"><div><span class="eyebrow">CONNECTED LEARNING ENVIRONMENT</span><h2>LearnHarness bridge</h2><p class="muted">Bring your teaching sessions and knowledge graph into Momentum. Imports are additive and never overwrite course progress.</p></div><span class="status-tag" id="lhSyncStatus">NOT CONNECTED</span></div>
+          <div class="lh-bridge-actions">
+            <button class="primary-button" id="exportLearningPlan">Export learning plan ↗</button>
+            <button class="secondary-button" id="importLearnHarness">Import LearnHarness progress</button>
+            <input type="file" id="learnHarnessFile" accept="application/json,.json" hidden>
+          </div>
+          <div class="lh-metrics" id="learnHarnessMetrics"></div>
+          <div class="lh-imported-grid"><div><span class="eyebrow">RECENT SESSIONS</span><div id="learnHarnessSessions" class="lh-record-list"></div></div><div><span class="eyebrow">KNOWLEDGE GRAPH CONCEPTS</span><div id="learnHarnessConcepts" class="lh-record-list"></div></div></div>
+          <p class="muted tiny">LearnHarness graph concepts represent extracted propositions and reasoning chains, not a verified mastery score. Synchronization is manual in this first version.</p>
+        </section>
         <section class="panel topic-panel"><div class="panel-heading"><div><span class="eyebrow">SEQUENCED TECHNICAL RESEARCH</span><h2>Topic queue</h2></div><span class="muted">One primary topic at a time</span></div><div id="topicQueue"></div></section>
       </section>
 
