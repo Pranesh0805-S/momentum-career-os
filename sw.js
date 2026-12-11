@@ -2,7 +2,7 @@
    - Versioned cache: bump VERSION on every deploy that changes shell files so users never get stuck on old CSS/JS.
    - Navigations and shell assets use stale-while-revalidate (instant load, silently refreshed in the background).
    - Old caches are purged on activate and open tabs are claimed. */
-const VERSION = 'v5';
+const VERSION='v6';
 const CACHE = 'momentum-shell-' + VERSION;
 const CORE = [
   './', './index.html', './styles.css', './design-system.css', './page-refinements.css', './layout-fixes.css',

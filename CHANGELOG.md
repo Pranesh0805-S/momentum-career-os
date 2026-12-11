@@ -1,5 +1,12 @@
 # Momentum redesign changelog
 
+## Your 8-week plan, compact calendar (service worker v6)
+- The roadmap and the day-by-day plan now follow your own 8-week plan (Mon-Sat, Sunday optional rest). Tasks show durations only, no clock times. Each day has 8 tasks: plan, learn, hands-on practice, LeetCode, project, DSA revision, career, review.
+- Weeks now run Monday-Sunday: Dec 11-13 are set-up days, Week 1 starts Mon Dec 14 and Week 8 ends Sun Feb 7.
+- LeetCode follows the topic of the week; DSA revision re-solves the problem from 2 days earlier (1 week earlier on Saturdays).
+- Removed the separate horizontal day strip (it could get out of sync). The Programme calendar is now the day picker: compact Monday-first grid, with a "Show this week only" toggle.
+- Existing unfinished generated tasks are replaced; ticked tasks and your own tasks are kept.
+
 ## Daily plan, DSA library and Algo Lab (service worker v5)
 - Tasks now have a duration (e.g. "45 min") instead of a clock time. Old saved times are converted automatically. Each task is meant to be finished on its own day; unfinished tasks from earlier days show a "Move to today" banner.
 - Programme calendar: all 8 weeks x 7 days on the Daily planner, with done/total per day. Click any day to open its plan. A generated plan (flagged `auto`) fills days that have no tasks; existing tasks are never overwritten.
