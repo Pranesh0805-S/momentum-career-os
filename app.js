@@ -3,15 +3,16 @@
 const START = '2026-12-11';
 const WEEK_TARGET = 35;
 const DSA_TARGET = 40;
+const WEEK1 = '2026-12-14';
 const roadmap = [
- ['WEEK 01','Dec 11–17','Foundation & assessment',['Start Data Analytics Masters and map the curriculum','C++: complexity, arrays and loops','Assess DevMate, Agent Guard and docrot','Set up a focused job pipeline'],'Course started · 3–5 DSA attempts · project baselines'],
- ['WEEK 02','Dec 18–24','Programming & data foundations',['Python revision for analysis','NumPy arrays and operations','DSA: strings, arrays and hashing','DevMate evaluation dataset plan'],'Two Python exercises · one repository improvement'],
- ['WEEK 03','Dec 25–31','Data analytics & AI fundamentals',['Pandas, DataFrames and data cleaning','Statistics and exploratory analysis','Neural network fundamentals','DSA: two pointers and sliding window'],'One EDA notebook · evaluation prototype'],
- ['WEEK 04','Jan 01–07','LLMs & model ecosystems',['Transformers, tokenization and embeddings','Hugging Face Transformers and Datasets','LoRA / PEFT revision','DSA: sorting and binary search'],'One reproducible Hugging Face experiment'],
- ['WEEK 05','Jan 08–14','Applied AI engineering',['RAG architecture and retrieval strategies','Improve DocuMind / rag-assistant','Evaluate retrieval and citation quality','DSA: linked lists, stacks and queues'],'RAG evaluation with documented results'],
- ['WEEK 06','Jan 15–21','AI agents & automation',['Single-agent architecture and tool calling','Structured outputs, memory and workflows','Multi-agent orchestration basics','Improve Envoy or JobAlert-Bot'],'One tool-using agent with tests and logs'],
- ['WEEK 07','Jan 22–28','Engineering & career readiness',['Testing, API design and security','Docker and deployment revision','README, portfolio and demo improvements','DSA: trees and introductory graphs'],'One polished, demonstrable project'],
- ['WEEK 08','Jan 29–Feb 04','Consolidation & evaluation',['Review course and technical notes','Complete priority project milestones','Revise weak DSA patterns','Review job pipeline and interview readiness'],'Portfolio review · skill assessment · next roadmap']
+ ['WEEK 01','Dec 14–20','Setup & baseline',['Python basics, collections, NumPy and Pandas intro','Audit Momentum and the main projects','Git/GitHub workflow and documentation','Resume and job-pipeline cleanup'],'Python/NumPy/Pandas recap · one small DevMate or Agent Guard deliverable · first mock interview'],
+ ['WEEK 02','Dec 21–27','Data analysis & SQL',['Pandas filtering, groupby, merge and aggregation','Data visualisation fundamentals','SQL: SELECT, joins and subqueries','Agent Guard evaluation workflow and DevMate docs'],'One analysis notebook · a polished repository · SQL and Python interview practice'],
+ ['WEEK 03','Dec 28–Jan 3','Machine learning foundations',['ML workflow, features, labels and train/test split','Regression and classification metrics','Feature engineering and preprocessing','Banking Loan Risk and Agent Guard experiments'],'A baseline ML model · evaluation report · updated README'],
+ ['WEEK 04','Jan 4–10','LLMs, Hugging Face & RAG',['Transformer and LLM concepts','Hugging Face Hub, datasets and model loading','Embeddings, vector search and retrieval','rag-assistant ingestion and retrieval pipeline'],'An end-to-end RAG mini demo'],
+ ['WEEK 05','Jan 11–17','Backend & software engineering',['Node.js, Express, HTTP, REST and API design','MongoDB schema design and queries','JWT, authentication and security basics','Testing and debugging fundamentals'],'One finished backend feature · cleaned-up repos with READMEs'],
+ ['WEEK 06','Jan 18–24','DSA consolidation',['Arrays, strings, hash maps, two pointers, sliding window','Binary search and sorting','Stacks, queues and linked lists','Recursion and tree fundamentals'],'A timed mixed DSA assessment · strongest project improved and documented'],
+ ['WEEK 07','Jan 25–31','Portfolio & interviews',['Tailor the resume and target roles','Backend, data/ML and LLM/RAG interview revision','Aptitude and HR interview practice','Polish the 2–3 strongest project demos'],'A full technical mock interview · 2–3 polished demos'],
+ ['WEEK 08','Feb 1–7','Consolidation & delivery',['Python, SQL, backend, ML and RAG revision','Finish the priority portfolio deliverables','Full interview simulation','Review outcomes and plan the next 4 weeks'],'Final skills reassessment · published updates · next-cycle plan']
 ];
 const seedTasks = [
  ['09:00','Workspace setup & planning','Create folders, central tracker and record baseline.','Planning'],
@@ -77,49 +78,70 @@ function migrateTaskDurations(tasks){
  });
 }
 
-// ---- Programme plan: a day-by-day plan for all 8 weeks, built from the roadmap and the DSA library ----
-function weekProblemPlan(){
- const topicsByWeek=[['Arrays & Hashing'],['Arrays & Hashing','Two Pointers'],['Two Pointers','Sliding Window'],['Binary Search','Sliding Window'],['Linked List','Stack'],['Heap / Priority Queue','Backtracking'],['Trees','Graphs'],[]];
- const rank={Easy:0,Medium:1,Hard:2},used=new Set(),plan=[];
- for(let w=0;w<8;w++){
-  const pick=[];
-  if(w===0)pick.push(DSA_LIBRARY.find(r=>r[0]==='two-sum'));
-  const pools=topicsByWeek[w].map(t=>DSA_LIBRARY.filter(r=>r[2]===t&&!used.has(r[0])&&r[3]!=='Hard').sort((a,b)=>rank[a[3]]-rank[b[3]]));
-  let i=0;
-  while(pick.length<5&&pools.some(p=>p.length)){const r=pools[i%pools.length].shift();if(r&&!pick.includes(r))pick.push(r);i++}
-  pick.forEach(r=>used.add(r[0]));
-  plan.push(pick);
- }
- const earlier=plan.flat().filter(r=>r[3]==='Medium');
- plan[7]=[0,1,2,3,4].map(k=>earlier[Math.floor(k*earlier.length/5)]);
- return plan;
-}
+// ---- Programme plan: the user's own 8-week plan, Monday-Saturday (Sunday is rest). Days carry durations, not clock times. ----
+// Each day: [main learning topic, project block, job/interview activity]
+const PLAN_DAYS = [
+ [['Python basics: syntax, loops, functions','Momentum audit and priority list','Resume and job pipeline cleanup'],['Python collections: lists, dicts, sets','DevMate V3: inspect model, data and evaluation','Apply to 1–2 suitable roles'],['NumPy fundamentals and exercises','Agent Guard: define evaluation cases','Python/project interview practice'],['Pandas basics and data cleaning','docrot: inspect issues and README','Apply and track applications'],['Git/GitHub workflow and documentation','JobAlert-Bot: inspect and choose next feature','Aptitude and communication practice'],['Python/NumPy/Pandas recap','Complete one small DevMate or Agent Guard deliverable','Mock interview and weekly review']],
+ [['Python functions, modules and exceptions','Pandas filtering, sorting and grouping','Job applications'],['Pandas groupby, merge and aggregation','Agent Guard: implement first evaluation workflow','Explain one project aloud'],['Data visualization fundamentals','DevMate V3: improve evaluation script/docs','Apply to relevant roles'],['SQL SELECT, WHERE, GROUP BY','docrot: implement/fix one scoped issue','SQL and Python interview questions'],['SQL joins and subqueries','JobAlert-Bot: implement one useful feature','Applications and follow-ups'],['Python/Pandas/SQL recap','Build a small analysis notebook and polish a repo','Mock interview and weekly review']],
+ [['ML workflow, datasets, features and labels','Banking Loan Risk: explore and clean data','Job applications'],['Train/test split, leakage and evaluation','Build a baseline ML model','ML interview fundamentals'],['Regression concepts and metrics','Agent Guard: test cases and evaluation report','Apply to roles'],['Classification, confusion matrix, precision/recall','Banking Loan Risk: classification experiment','Explain model metrics'],['Feature engineering and preprocessing','DevMate V3: run evaluation and record results','Applications and interview prep'],['ML recap and notebook improvement','Integrate project findings and update README','Mock technical interview']],
+ [['Transformer and LLM concepts','DevMate V3: inference and model-card review','Job applications'],['Hugging Face Hub, datasets and model loading','DevMate V3: usage examples and tests','LLM interview questions'],['Embeddings and semantic similarity','rag-assistant: document ingestion and chunking','Apply to roles'],['Vector search and retrieval','rag-assistant: retrieval pipeline','Explain RAG architecture'],['RAG evaluation, grounding and citations','Envoy Mail: inspect architecture and milestone','Applications and follow-ups'],['LLM/RAG recap','Build an end-to-end RAG mini demo and polish','Mock interview']],
+ [['Node.js and Express revision','Momentum: fix highest-priority usability issue','Job applications'],['HTTP, REST, status codes and API design','docrot: tests, error handling or package quality','Backend interview questions'],['MongoDB schema design and queries','JobAlert-Bot: improve backend/data flow','Apply to roles'],['JWT, authentication and security basics','Agent Guard: improve test coverage/report','Explain one backend project'],['Testing fundamentals and debugging','Envoy Mail or rag-assistant: finish one feature','Applications and interview prep'],['Backend recap and API practice','GitHub cleanup, README, screenshots and setup','Mock interview']],
+ [['Arrays, strings and hash-map patterns','Finish one high-priority project feature','Tailor resume and apply'],['Two pointers and sliding window','Project tests and bug fixes','DSA explanation practice'],['Binary search and sorting','Project deployment/documentation','Applications and follow-ups'],['Stacks, queues and linked-list basics','Project integration and quality checks','Technical interview practice'],['Recursion and tree fundamentals','Improve strongest portfolio project','Applications and interview prep'],['Mixed DSA timed mini-assessment','Portfolio review and project demo practice','Mock interview and weekly review']],
+ [['Review target roles and tailor resume','Polish DevMate V3 presentation','Apply to 2 well-matched roles'],['Backend/full-stack interview revision','Polish Agent Guard demo and documentation','Apply to 2 roles'],['Python/data/ML interview revision','Polish Banking Loan Risk project','Follow up on applications'],['LLM/RAG interview revision','Polish rag-assistant or Envoy Mail','Apply to 2 roles'],['Aptitude and verbal reasoning','Portfolio website and GitHub cleanup','Mock HR interview'],['Full technical mock interview','Finalize 2–3 strongest project demos','Job pipeline audit']],
+ [['Python, SQL and data revision','Finish highest-priority portfolio deliverable','Apply to suitable roles'],['Backend, API and database revision','Final project tests and bug fixes','Interview preparation'],['ML, LLM and RAG revision','Finalize project READMEs and demos','Apply and follow up'],['Mixed DSA pattern revision and timed assessment','Portfolio and GitHub audit','Mock technical interview'],['Full technical interview simulation','Momentum: review outcomes and set next-cycle goals','Job pipeline and follow-ups'],['Final skills reassessment','Publish project updates and plan next 4 weeks','Close 8-week cycle']]
+];
+// LeetCode topic for each day (null = timed re-attempt of an earlier problem; 'mix' = a medium from topics already covered)
+const LC_TOPICS = [
+ ['Arrays & Hashing','Arrays & Hashing','Arrays & Hashing','Arrays & Hashing','Arrays & Hashing','Arrays & Hashing'],
+ ['Arrays & Hashing','Two Pointers','Two Pointers','Arrays & Hashing','Two Pointers','Arrays & Hashing'],
+ ['Two Pointers','Sliding Window','Two Pointers','Sliding Window','Arrays & Hashing','Sliding Window'],
+ ['Binary Search','Binary Search','Stack','Stack','Binary Search','Stack'],
+ ['Linked List','Stack','Linked List','Stack','Linked List','Linked List'],
+ ['Arrays & Hashing','Sliding Window','Binary Search','Stack','Trees','mix'],
+ ['Trees','Graphs','Heap / Priority Queue','Backtracking','1-D DP',null],
+ ['Trees','Graphs','Linked List','mix',null,null]
+];
 function buildProgrammePlan(){
- const wp=weekProblemPlan(),out=[];
- roadmap.forEach((w,wi)=>{
-  const learn=w[3].filter(b=>!/^DSA:/i.test(b));
+ const rank={Easy:0,Medium:1,Hard:2},used=new Set(['two-sum']),twoSum=DSA_LIBRARY.find(r=>r[0]==='two-sum'),seq=[],out=[];
+ const take=(topic,wi)=>{
+  let pool=DSA_LIBRARY.filter(r=>!used.has(r[0])&&r[3]!=='Hard'&&(topic==='mix'?r[3]==='Medium':r[2]===topic));
+  if(wi<2&&topic!=='mix'&&!pool.some(r=>r[3]==='Easy'))pool=DSA_LIBRARY.filter(r=>!used.has(r[0])&&r[3]==='Easy');
+  if(!pool.length)pool=DSA_LIBRARY.filter(r=>!used.has(r[0])&&r[3]!=='Hard');
+  pool.sort((a,b)=>wi<4?rank[a[3]]-rank[b[3]]:rank[b[3]]-rank[a[3]]);
+  const r=pool[0];used.add(r[0]);return r;
+ };
+ const mk=(iso,list)=>(title,description,category,minutes,url,extra)=>list.push({id:'plan-'+iso+'-'+(list.length+1),date:iso,title,description,category,minutes,order:list.length+1,done:false,auto:true,...(url?{url}:{}),...(extra||{})});
+ // Lead-in: Fri 11 keeps the hand-written seed tasks; Sat 12 is a light set-up day; Sun 13 is rest.
+ {
+  const iso=addDays(START,1),list=[],add=mk(iso,list);
+  add('Set up your tools','Check Python, VS Code, Git and a C++ compiler all run. Fix anything that does not.','Practice',45);
+  add('Revisit: Two Sum','Solve it again in C++ without notes, then say the approach out loud.','DSA',30,dsaUrl('two-sum'));
+  add('Plan Week 1 and review progress','Read next week\'s plan and pick the first task for Monday.','Planning',30);
+  out.push(...list);
+  const rest=[];mk(addDays(START,2),rest)('Rest day','Optional: 30–45 minutes of light revision only. Rest properly.','Review',40,'',{optional:true});out.push(...rest);
+ }
+ for(let wi=0;wi<8;wi++){
+  const rows=PLAN_DAYS[wi];
   for(let d=0;d<7;d++){
-   if(wi===0&&d===0)continue; // day 1 keeps the original hand-written tasks
-   const iso=addDays(START,wi*7+d),list=[];
-   const add=(title,description,category,minutes,url)=>list.push({id:'plan-'+iso+'-'+(list.length+1),date:iso,title,description,category,minutes,order:list.length+1,done:false,auto:true,...(url?{url}:{})});
-   if(d<=4){
-    const r=wp[wi][d],revise=wi===7;
-    add('Learn: '+learn[d%learn.length],'Study or practise this today, then write three lines on what you can now explain.','Course',45);
-    add((revise?'Revise: ':'DSA: ')+r[1]+' ('+r[3]+')','Topic: '+r[2]+'. Try for 25 minutes without hints, then use hints. Write the approach, time and space complexity in C++ (and Python).','DSA',45,dsaUrl(r[0]));
-    add('Apply: '+learn[(d+1)%learn.length],'Hands-on work: build, test or document something small and commit it.','Projects',60);
-    if(d%2===0)add('Job search: shortlist and apply','Review two suitable fresher roles, record fit and gaps, and update the pipeline.','Career',30);
-    add('Daily review','Tick what is done, note blockers and decide tomorrow\'s first task.','Review',15);
-   }else if(d===5){
-    const a=wi===7?wp[7][0]:wp[wi][wi===0?0:1],b=wi===0?wp[0][3]:wp[wi-1][3];
-    [a,b].forEach(r=>add('Revisit: '+r[1],'Solve it again from scratch without notes. Can you explain it in two minutes? Update its status in DSA practice.','DSA',30,dsaUrl(r[0])));
-    add('Week milestone','Aim for: '+w[4]+'. Turn it into something you can show: a commit, notebook, README section or demo.','Projects',90);
-   }else{
-    add('Weekly review','Review the week: what finished, what slipped and why. Update course, DSA and project progress.','Review',30);
-    add('Catch up and plan next week','Finish anything left over from this week, then choose the top three goals for next week.','Planning',45);
-   }
+   const iso=addDays(WEEK1,wi*7+d),list=[],add=mk(iso,list),k=wi*6+d;
+   if(d===6){add('Rest day','Optional: 30–45 minutes of light revision only. Rest properly.','Review',40,'',{optional:true});out.push(...list);continue}
+   const [topic,project,job]=rows[d];
+   let lc;const t=LC_TOPICS[wi][d];
+   if(t===null){const earlier=seq.slice(0,k).filter(Boolean);lc={r:earlier[Math.max(0,earlier.length-1-(wi===6?6:3))]||twoSum,review:true}}
+   else lc={r:take(t,wi),review:false};
+   seq[k]=lc.r;
+   const back=d===5?k-6:k-2,rev=(back>=0&&seq[back])?seq[back]:twoSum;
+   add('Plan the day and review yesterday','Look at yesterday\'s unfinished tasks, then choose the one thing that matters most today.','Planning',30);
+   add('Learn: '+topic,'Main learning block. Write three lines on what you can now explain.','Course',90);
+   add('Hands-on practice: '+topic,'Practise the morning topic: type it out, run it and change it until it makes sense.','Practice',75);
+   add((lc.review?'LeetCode (timed re-attempt): ':'LeetCode: ')+lc.r[1]+' ('+lc.r[3]+')','Topic: '+lc.r[2]+'. 30 minutes in C++. If stuck, study the concept, close the solution, then code it yourself.','DSA',30,dsaUrl(lc.r[0]));
+   add('Project: '+project,'Make one small, committed step. Note what is left.','Projects',90);
+   add('DSA revision: '+rev[1],'Re-solve from scratch (the '+(d===5?'1-week':'2-day')+' repeat). Note the pattern, approach, time/space complexity and mistakes.','DSA',45,dsaUrl(rev[0]));
+   add('Career: '+job,'Quality over quantity: record fit, gaps and original links in Job pipeline.','Career',60);
+   add('Review, GitHub update and tomorrow\'s plan','Tick what is done, push your work and write tomorrow\'s first task.','Review',30);
    out.push(...list);
   }
- });
+ }
  return out;
 }
 function normalizeState(raw){
@@ -129,7 +151,7 @@ function normalizeState(raw){
  ['sessions','concepts','chains'].forEach(k=>{if(!Array.isArray(s.learnHarness[k]))s.learnHarness[k]=[]});
  s.tasks=s.tasks.map((t,i)=>({...t,id:String(t.id||uid('task')),date:t.date||START,time:String(t.time||''),title:String(t.title||'Untitled task'),description:String(t.description||''),category:String(t.category||'Planning'),done:Boolean(t.done)}));
  migrateTaskDurations(s.tasks);
- if((s.planVersion||0)<2){const have=new Set(s.tasks.map(t=>t.date));buildProgrammePlan().forEach(t=>{if(!have.has(t.date))s.tasks.push(t)});s.planVersion=2}
+ if((s.planVersion||0)<3){s.tasks=s.tasks.filter(t=>!(t.auto&&!t.done));const keep=new Set(s.tasks.filter(t=>t.auto).map(t=>t.date));buildProgrammePlan().forEach(t=>{if(t.date!==START&&!keep.has(t.date))s.tasks.push(t)});s.planVersion=3}
  s.problems=s.problems.map((p,i)=>({...p,id:String(p.id||uid('dsa')),status:p.status||'Not started',lastPracticed:String(p.lastPracticed||''),revisits:Number(p.revisits)||0}));
  if((s.libraryVersion||0)<1){const known=new Set(s.problems.map(p=>String(p.name).trim().toLowerCase()));DSA_LIBRARY.forEach(row=>{if(!known.has(row[1].toLowerCase()))s.problems.push(dsaProblem(row))});s.libraryVersion=1}
  s.problems.forEach(p=>{if(p.id==='dsa-two-sum'&&p.pattern==='Hash map / arrays'){p.pattern='Arrays & Hashing';p.builtIn=true}});
@@ -164,8 +186,8 @@ function renderDateLabels(){
  document.getElementById('plannerDateLabel').textContent='DAY '+String(day).padStart(2,'0')+' · '+label.toUpperCase();
  document.getElementById('selectedDate').value=selectedDate;
  document.getElementById('selectedDateText').textContent=label;
- const w=Math.min(8,Math.max(1,Math.floor((day-1)/7)+1));
- document.getElementById('weekChip').innerHTML='<span class="chip-dot"></span> WEEK '+String(w).padStart(2,'0')+' <strong>'+esc(roadmap[w-1][2].toUpperCase())+'</strong>';
+ const w=selectedDate<WEEK1?0:Math.min(8,Math.floor((new Date(selectedDate+'T12:00:00')-new Date(WEEK1+'T12:00:00'))/604800000)+1);
+ document.getElementById('weekChip').innerHTML=w?'<span class="chip-dot"></span> WEEK '+String(w).padStart(2,'0')+' <strong>'+esc(roadmap[w-1][2].toUpperCase())+'</strong>':'<span class="chip-dot"></span> GETTING STARTED <strong>SET-UP DAYS</strong>';
 }
 function renderOverview(){
  const tasks=dayTasks(),done=tasks.filter(t=>t.done).length,solved=solvedNames().length,applied=state.jobs.filter(j=>j.status==='Applied').length;
@@ -178,7 +200,7 @@ function renderOverview(){
  document.getElementById('jobsStat').innerHTML=applied+' <small>submitted</small>';
  document.getElementById('jobsBar').style.width=Math.min(100,applied/8*100)+'%';
  document.getElementById('todayTasks').innerHTML=tasks.map(t=>'<div class="task-row"><input class="task-check" type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="Complete '+esc(t.title)+'"><span class="task-time">'+esc(fmtMins(mins(t)))+'</span><span class="task-name '+(t.done?'done':'')+'">'+esc(t.title)+'</span><span class="task-tag">'+esc(t.category)+'</span></div>').join('')||'<div class="empty-state"><span class="empty-icon">✦</span><strong>A little room to focus.</strong><p>No tasks planned for this day yet.</p><button class="text-button" data-goto="planner">Add your first task →</button></div>';
- document.getElementById('weekRhythm').innerHTML=[['MON','Course + DSA'],['TUE','Research + build'],['WED','Learning + jobs'],['THU','AI + build'],['FRI','Course + DSA'],['SAT','Project + jobs'],['SUN','Review']].map((d,i)=>'<div class="day-cell '+(i===((new Date(selectedDate+'T12:00:00').getDay()+6)%7)?'current':'')+'"><strong>'+d[0]+'</strong><small>'+d[1]+'</small><i></i></div>').join('');
+ document.getElementById('weekRhythm').innerHTML=[['MON','Learn + build'],['TUE','Learn + build'],['WED','Learn + build'],['THU','Learn + build'],['FRI','Learn + build'],['SAT','Recap + mock'],['SUN','Rest']].map((d,i)=>'<div class="day-cell '+(i===((new Date(selectedDate+'T12:00:00').getDay()+6)%7)?'current':'')+'"><strong>'+d[0]+'</strong><small>'+d[1]+'</small><i></i></div>').join('');
 }
 function renderPlanner(){
  const tasks=dayTasks(),done=tasks.filter(t=>t.done).length;
@@ -270,7 +292,7 @@ document.getElementById('resetData').onclick=()=>{const confirmation=prompt('Thi
 document.getElementById('loadDemoData')?.addEventListener('click',()=>{if(confirm('Replace the current workspace with the built-in sample plan? Export a backup first if you want to keep this data.')){state=normalizeState(structuredClone(defaults));selectedDate=START;save();toast('Sample workspace loaded.')}});
 document.getElementById('resetData').setAttribute('aria-describedby','resetWarning');
 const dsaTopicDatalist=()=>'<datalist id="dsaTopics">'+DSA_TOPICS.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>';
-function overdueTasks(){const today=todayISO();return state.tasks.filter(t=>!t.done&&t.date<today&&t.date>=START)}
+function overdueTasks(){const today=todayISO();return state.tasks.filter(t=>!t.done&&!t.optional&&t.date<today&&t.date>=START)}
 function carryOverBanner(){
  const late=overdueTasks();if(!late.length)return '';
  return '<div class="carry-banner" role="status"><span><strong>'+late.length+' unfinished task'+(late.length===1?'':'s')+' from earlier days</strong> · '+fmtMins(late.reduce((n,t)=>n+mins(t),0))+'. Each task should be finished on its own day, so move them to today or tick them off.</span><button class="secondary-button" data-move-overdue>Move to today</button></div>';
@@ -281,24 +303,33 @@ function moveOverdueToToday(){
  late.forEach(t=>{t.date=today;t.order=nextOrder(state.tasks.filter(x=>x!==t),today)});
  selectedDate=today;save();toast(late.length+' task'+(late.length===1?'':'s')+' moved to today.');
 }
+let calCollapsed=false;try{calCollapsed=localStorage.getItem('momentum-cal-collapsed')==='1'}catch{}
 function renderProgrammeCalendar(){
  const el=document.getElementById('programmeCalendar');if(!el)return;
  const today=todayISO(),byDate=new Map();
- state.tasks.forEach(t=>{const e=byDate.get(t.date)||{n:0,d:0};e.n++;if(t.done)e.d++;byDate.set(t.date,e)});
- const dow=iso=>new Intl.DateTimeFormat('en-IN',{weekday:'short'}).format(new Date(iso+'T12:00:00'));
+ state.tasks.forEach(t=>{const e=byDate.get(t.date)||{n:0,d:0,r:0};e.n++;if(t.done)e.d++;else if(!t.optional)e.r++;byDate.set(t.date,e)});
  const long=iso=>new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long'}).format(new Date(iso+'T12:00:00'));
- el.innerHTML='<div class="panel-heading"><div><span class="eyebrow">ALL 8 WEEKS</span><h2>Programme calendar</h2></div><span class="muted">Tap any day to open its plan</span></div><div class="cal-grid">'+roadmap.map((w,wi)=>{
+ const short=iso=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(iso+'T12:00:00'));
+ // rows start on Monday: a lead-in row (Dec 7 week, only Fri 11 onward used) and then the 8 programme weeks
+ const rows=[{label:'Start',sub:short(START)+'–'+short(addDays(START,2)),first:addDays(WEEK1,-7),from:4}].concat(roadmap.map((w,wi)=>({label:'Week '+(wi+1),sub:w[1],first:addDays(WEEK1,wi*7),from:0})));
+ const html=rows.map((row,ri)=>{
+  const days=Array.from({length:7},(_,d)=>d<row.from?null:addDays(row.first,d));
+  const hasSel=days.includes(selectedDate);
+  if(calCollapsed&&!hasSel)return '';
   let wn=0,wd=0;
-  const days=Array.from({length:7},(_,d)=>{
-   const iso=addDays(START,wi*7+d),e=byDate.get(iso)||{n:0,d:0};wn+=e.n;wd+=e.d;
-   const cls=(iso===selectedDate?' is-selected':'')+(iso===today?' is-today':'')+(e.n&&e.d===e.n?' is-complete':'')+(iso<today&&e.n&&e.d<e.n?' is-missed':'');
-   return '<button class="cal-day'+cls+'" data-cal-date="'+iso+'" aria-label="'+esc(long(iso))+': '+e.d+' of '+e.n+' tasks done"'+(iso===selectedDate?' aria-current="date"':'')+'><span class="cal-dow">'+dow(iso)+'</span><strong>'+Number(iso.slice(8))+'</strong><span class="cal-meta">'+(e.n?e.d+'/'+e.n:'—')+'</span><i class="cal-bar"><b style="width:'+(e.n?Math.round(e.d/e.n*100):0)+'%"></b></i></button>';
+  const cells=days.map(iso=>{
+   if(!iso)return '<span class="cal-blank"></span>';
+   const e=byDate.get(iso)||{n:0,d:0,r:0};wn+=e.n;wd+=e.d;
+   const cls=(iso===selectedDate?' is-selected':'')+(iso===today?' is-today':'')+(e.n&&e.d===e.n?' is-complete':'')+(iso<today&&e.r>0?' is-missed':'')+(e.n===0?' is-empty':'');
+   return '<button class="cal-day'+cls+'" data-cal-date="'+iso+'" title="'+esc(long(iso)+' · '+e.d+'/'+e.n+' done')+'" aria-label="'+esc(long(iso))+': '+e.d+' of '+e.n+' tasks done"'+(iso===selectedDate?' aria-current="date"':'')+'><strong>'+Number(iso.slice(8))+'</strong><i class="cal-bar"><b style="width:'+(e.n?Math.round(e.d/e.n*100):0)+'%"></b></i></button>';
   }).join('');
-  return '<div class="cal-week"><div class="cal-week-label"><strong>Week '+(wi+1)+'</strong><small>'+esc(w[1])+'</small><small>'+wd+'/'+wn+' done</small></div><div class="cal-days">'+days+'</div></div>';
- }).join('')+'</div>';
+  return '<div class="cal-week"><div class="cal-week-label"><strong>'+(ri===0?'Start':'W'+ri)+'</strong><small>'+esc(row.sub)+'</small></div><div class="cal-days">'+cells+'</div><span class="cal-count">'+wd+'/'+wn+'</span></div>';
+ }).join('');
+ el.innerHTML='<div class="panel-heading"><div><span class="eyebrow">ALL 8 WEEKS</span><h2>Programme calendar</h2></div><button class="text-button" data-cal-toggle aria-expanded="'+(!calCollapsed)+'">'+(calCollapsed?'Show all weeks':'Show this week only')+'</button></div><div class="cal-head" aria-hidden="true"><span></span><div class="cal-days">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<span>'+x+'</span>').join('')+'</div><span></span></div><div class="cal-grid">'+html+'</div>';
 }
 document.addEventListener('click',e=>{
  const cal=e.target.closest('[data-cal-date]');if(cal){setSelectedDate(cal.dataset.calDate);return}
  if(e.target.closest('[data-move-overdue]'))moveOverdueToToday();
+ if(e.target.closest('[data-cal-toggle]')){calCollapsed=!calCollapsed;try{localStorage.setItem('momentum-cal-collapsed',calCollapsed?'1':'0')}catch{}renderProgrammeCalendar()}
 });
 renderAll();

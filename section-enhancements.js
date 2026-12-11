@@ -1,19 +1,7 @@
-/* Section-level product polish: planner week strip, filters, views and checklist. */
+/* Section-level product polish: filters, views and checklist. */
 (()=>{'use strict';
  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
  const icons=()=>window.lucide?.createIcons?.({attrs:{'stroke-width':1.75}});
- // Planner: a compact Monday–Sunday date strip layered over the existing date input.
- const toolbar=$('.date-toolbar'),dateInput=$('#selectedDate');
- if(toolbar&&dateInput){
-  const strip=document.createElement('div');strip.className='week-strip';strip.setAttribute('aria-label','Choose a day this week');toolbar.after(strip);
-  function localISO(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-  function drawWeek(){
-   const selected=new Date((dateInput.value||new Date().toISOString().slice(0,10))+'T12:00:00'),monday=new Date(selected);monday.setDate(selected.getDate()-(selected.getDay()+6)%7);
-   strip.innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);const iso=localISO(d),today=localISO(new Date())===iso;return '<button class="week-day '+(iso===dateInput.value?'selected':'')+(today?' today':'')+'" data-date="'+iso+'"><small>'+d.toLocaleDateString('en',{weekday:'short'})+'</small><strong>'+d.getDate()+'</strong></button>'}).join('');
-  }
-  strip.addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;dateInput.value=b.dataset.date;dateInput.dispatchEvent(new Event('change',{bubbles:true}));drawWeek()});
-  dateInput.addEventListener('change',drawWeek);$('#datePrev')?.addEventListener('click',()=>setTimeout(drawWeek));$('#dateNext')?.addEventListener('click',()=>setTimeout(drawWeek));$('#dateToday')?.addEventListener('click',()=>setTimeout(drawWeek));drawWeek();
- }
  // Checklist with local persistence and an at-a-glance completion ring.
  const outcome=$('.outcomes-panel');
  if(outcome){
