@@ -49,19 +49,96 @@ const addDays = (iso,n) => {const d=new Date(iso+'T12:00:00');d.setDate(d.getDat
 const formatDate = iso => new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T12:00:00'));
 const programmeDay = iso => Math.max(1,Math.floor((new Date(iso+'T12:00:00')-new Date(START+'T12:00:00'))/86400000)+1);
 const uid = prefix => prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+
+// ---- Task durations (no fixed clock times: each task has a length, and must be finished that day) ----
+const clampMin = v => Math.min(480,Math.max(5,Math.round(Number(v)||45)));
+const mins = t => clampMin(t&&t.minutes);
+const fmtMins = m => m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+(m%60)+'m':'');
+const parseClock = s => {const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):null};
+const nextOrder = (tasks,date) => tasks.filter(t=>t.date===date).reduce((m,t)=>Math.max(m,Number(t.order)||0),0)+1;
+function migrateTaskDurations(tasks){
+ const byDate=new Map();
+ tasks.forEach(t=>{if(!byDate.has(t.date))byDate.set(t.date,[]);byDate.get(t.date).push(t)});
+ byDate.forEach(list=>{
+  if(!list.some(t=>!Number.isFinite(t.minutes)||!Number.isFinite(t.order)))return;
+  const key=t=>Number.isFinite(t.order)?t.order:(parseClock(t.time)??1e6);
+  const sorted=list.slice().sort((a,b)=>key(a)-key(b));
+  sorted.forEach((t,i)=>{
+   if(!Number.isFinite(t.order))t.order=i+1;
+   if(!Number.isFinite(t.minutes)){
+    const range=String(t.time||'').match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+    let m=null;
+    if(range)m=Math.min(180,(Number(range[3])*60+Number(range[4]))-(Number(range[1])*60+Number(range[2])));
+    else{const st=parseClock(t.time),nx=sorted[i+1]?parseClock(sorted[i+1].time):null;if(st!=null&&nx!=null)m=Math.min(60,nx-st);else if(st!=null)m=30}
+    t.minutes=clampMin(m>0?m:45);
+   }
+   t.time='';
+  });
+ });
+}
+
+// ---- Programme plan: a day-by-day plan for all 8 weeks, built from the roadmap and the DSA library ----
+function weekProblemPlan(){
+ const topicsByWeek=[['Arrays & Hashing'],['Arrays & Hashing','Two Pointers'],['Two Pointers','Sliding Window'],['Binary Search','Sliding Window'],['Linked List','Stack'],['Heap / Priority Queue','Backtracking'],['Trees','Graphs'],[]];
+ const rank={Easy:0,Medium:1,Hard:2},used=new Set(),plan=[];
+ for(let w=0;w<8;w++){
+  const pick=[];
+  if(w===0)pick.push(DSA_LIBRARY.find(r=>r[0]==='two-sum'));
+  const pools=topicsByWeek[w].map(t=>DSA_LIBRARY.filter(r=>r[2]===t&&!used.has(r[0])&&r[3]!=='Hard').sort((a,b)=>rank[a[3]]-rank[b[3]]));
+  let i=0;
+  while(pick.length<5&&pools.some(p=>p.length)){const r=pools[i%pools.length].shift();if(r&&!pick.includes(r))pick.push(r);i++}
+  pick.forEach(r=>used.add(r[0]));
+  plan.push(pick);
+ }
+ const earlier=plan.flat().filter(r=>r[3]==='Medium');
+ plan[7]=[0,1,2,3,4].map(k=>earlier[Math.floor(k*earlier.length/5)]);
+ return plan;
+}
+function buildProgrammePlan(){
+ const wp=weekProblemPlan(),out=[];
+ roadmap.forEach((w,wi)=>{
+  const learn=w[3].filter(b=>!/^DSA:/i.test(b));
+  for(let d=0;d<7;d++){
+   if(wi===0&&d===0)continue; // day 1 keeps the original hand-written tasks
+   const iso=addDays(START,wi*7+d),list=[];
+   const add=(title,description,category,minutes,url)=>list.push({id:'plan-'+iso+'-'+(list.length+1),date:iso,title,description,category,minutes,order:list.length+1,done:false,auto:true,...(url?{url}:{})});
+   if(d<=4){
+    const r=wp[wi][d],revise=wi===7;
+    add('Learn: '+learn[d%learn.length],'Study or practise this today, then write three lines on what you can now explain.','Course',45);
+    add((revise?'Revise: ':'DSA: ')+r[1]+' ('+r[3]+')','Topic: '+r[2]+'. Try for 25 minutes without hints, then use hints. Write the approach, time and space complexity in C++ (and Python).','DSA',45,dsaUrl(r[0]));
+    add('Apply: '+learn[(d+1)%learn.length],'Hands-on work: build, test or document something small and commit it.','Projects',60);
+    if(d%2===0)add('Job search: shortlist and apply','Review two suitable fresher roles, record fit and gaps, and update the pipeline.','Career',30);
+    add('Daily review','Tick what is done, note blockers and decide tomorrow\'s first task.','Review',15);
+   }else if(d===5){
+    const a=wi===7?wp[7][0]:wp[wi][wi===0?0:1],b=wi===0?wp[0][3]:wp[wi-1][3];
+    [a,b].forEach(r=>add('Revisit: '+r[1],'Solve it again from scratch without notes. Can you explain it in two minutes? Update its status in DSA practice.','DSA',30,dsaUrl(r[0])));
+    add('Week milestone','Aim for: '+w[4]+'. Turn it into something you can show: a commit, notebook, README section or demo.','Projects',90);
+   }else{
+    add('Weekly review','Review the week: what finished, what slipped and why. Update course, DSA and project progress.','Review',30);
+    add('Catch up and plan next week','Finish anything left over from this week, then choose the top three goals for next week.','Planning',45);
+   }
+   out.push(...list);
+  }
+ });
+ return out;
+}
 function normalizeState(raw){
  const s={...structuredClone(defaults),...(raw&&typeof raw==='object'?raw:{})};
  ['tasks','solved','jobs','reflections','learning','topics','projects','problems'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=structuredClone(defaults[k])});
  if(!s.learnHarness||typeof s.learnHarness!=='object')s.learnHarness=structuredClone(defaults.learnHarness);
  ['sessions','concepts','chains'].forEach(k=>{if(!Array.isArray(s.learnHarness[k]))s.learnHarness[k]=[]});
  s.tasks=s.tasks.map((t,i)=>({...t,id:String(t.id||uid('task')),date:t.date||START,time:String(t.time||''),title:String(t.title||'Untitled task'),description:String(t.description||''),category:String(t.category||'Planning'),done:Boolean(t.done)}));
- s.problems=s.problems.map((p,i)=>({...p,id:String(p.id||uid('dsa')),status:p.status||'Not started'}));
+ migrateTaskDurations(s.tasks);
+ if((s.planVersion||0)<2){const have=new Set(s.tasks.map(t=>t.date));buildProgrammePlan().forEach(t=>{if(!have.has(t.date))s.tasks.push(t)});s.planVersion=2}
+ s.problems=s.problems.map((p,i)=>({...p,id:String(p.id||uid('dsa')),status:p.status||'Not started',lastPracticed:String(p.lastPracticed||''),revisits:Number(p.revisits)||0}));
+ if((s.libraryVersion||0)<1){const known=new Set(s.problems.map(p=>String(p.name).trim().toLowerCase()));DSA_LIBRARY.forEach(row=>{if(!known.has(row[1].toLowerCase()))s.problems.push(dsaProblem(row))});s.libraryVersion=1}
+ s.problems.forEach(p=>{if(p.id==='dsa-two-sum'&&p.pattern==='Hash map / arrays'){p.pattern='Arrays & Hashing';p.builtIn=true}});
  s.learning=s.learning.map(l=>({...l,id:l.id||uid('learn')}));
  s.jobs=s.jobs.map(j=>({...j,id:j.id||uid('job')}));
  s.reflections=s.reflections.map(r=>{let isoDate=r.isoDate||'';if(!isoDate){const m=String(r.date||'').match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)isoDate=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return {...r,isoDate,hours:Math.max(0,Number(r.hours)||0),text:String(r.text||'')}});
  return s;
 }
-function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem('momentum-data')||'{}'))}catch{return structuredClone(defaults)}}
+function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem('momentum-data')||'{}'))}catch{return normalizeState(structuredClone(defaults))}}
 let state=loadState();
 let selectedDate=state.selectedDate|| (todayISO()<START?START:todayISO());
 function save(){state.selectedDate=selectedDate;try{localStorage.setItem('momentum-data',JSON.stringify(state));renderAll()}catch{toast('Storage is full or unavailable. Export a backup before continuing.')}}
@@ -70,7 +147,7 @@ function toast(msg){const el=document.getElementById('toast');el.textContent=msg
 function solvedNames(){return [...new Set([...state.solved,...state.problems.filter(p=>p.status==='Solved').map(p=>p.name)].map(n=>String(n).trim().toLowerCase()).filter(Boolean))]}
 function weekStart(iso){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function weeklyHours(){const start=weekStart(selectedDate),end=addDays(start,6);return state.reflections.reduce((sum,r)=>r.isoDate&&r.isoDate>=start&&r.isoDate<=end?sum+(Number(r.hours)||0):sum,0)}
-function dayTasks(){return state.tasks.filter(t=>t.date===selectedDate).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}
+function dayTasks(){return state.tasks.filter(t=>t.date===selectedDate).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0))}
 function dayLabel(iso){return new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short'}).format(new Date(iso+'T12:00:00'))}
 function view(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const names={overview:'Overview',planner:'Daily planner',roadmap:'8-week roadmap',learning:'Learning tracker',projects:'Projects & GitHub',leetcode:'DSA practice',jobs:'Job pipeline',review:'Weekly review',settings:'Settings & backup'};document.getElementById('crumb').textContent=names[name]||'Overview';closeSidebar();window.scrollTo({top:0,behavior:'smooth'})}
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarBackdrop').classList.add('show');document.body.classList.add('nav-open')}
@@ -100,12 +177,13 @@ function renderOverview(){
  document.getElementById('dsaBar').style.width=Math.min(100,solved/DSA_TARGET*100)+'%';
  document.getElementById('jobsStat').innerHTML=applied+' <small>submitted</small>';
  document.getElementById('jobsBar').style.width=Math.min(100,applied/8*100)+'%';
- document.getElementById('todayTasks').innerHTML=tasks.map(t=>'<div class="task-row"><input class="task-check" type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="Complete '+esc(t.title)+'"><span class="task-time">'+esc(t.time)+'</span><span class="task-name '+(t.done?'done':'')+'">'+esc(t.title)+'</span><span class="task-tag">'+esc(t.category)+'</span></div>').join('')||'<div class="empty-state"><span class="empty-icon">✦</span><strong>A little room to focus.</strong><p>No tasks planned for this day yet.</p><button class="text-button" data-goto="planner">Add your first task →</button></div>';
+ document.getElementById('todayTasks').innerHTML=tasks.map(t=>'<div class="task-row"><input class="task-check" type="checkbox" data-task="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="Complete '+esc(t.title)+'"><span class="task-time">'+esc(fmtMins(mins(t)))+'</span><span class="task-name '+(t.done?'done':'')+'">'+esc(t.title)+'</span><span class="task-tag">'+esc(t.category)+'</span></div>').join('')||'<div class="empty-state"><span class="empty-icon">✦</span><strong>A little room to focus.</strong><p>No tasks planned for this day yet.</p><button class="text-button" data-goto="planner">Add your first task →</button></div>';
  document.getElementById('weekRhythm').innerHTML=[['MON','Course + DSA'],['TUE','Research + build'],['WED','Learning + jobs'],['THU','AI + build'],['FRI','Course + DSA'],['SAT','Project + jobs'],['SUN','Review']].map((d,i)=>'<div class="day-cell '+(i===((new Date(selectedDate+'T12:00:00').getDay()+6)%7)?'current':'')+'"><strong>'+d[0]+'</strong><small>'+d[1]+'</small><i></i></div>').join('');
 }
 function renderPlanner(){
  const tasks=dayTasks(),done=tasks.filter(t=>t.done).length;
- document.getElementById('plannedTaskCount').textContent=tasks.length;document.getElementById('selectedTaskSummary').textContent=tasks.length+' planned · '+done+' completed';document.getElementById('scheduleList').innerHTML='<div class="planner-progress"><strong>'+done+' of '+tasks.length+' tasks completed</strong><span>'+ (tasks.length?Math.round(done/tasks.length*100):0)+'%</span></div>'+tasks.map(t=>'<article class="schedule-item '+(t.done?'is-done':'')+'"><span class="schedule-time">'+esc(t.time)+'</span><i class="timeline-dot"></i><div class="schedule-body"><div class="schedule-title-row"><strong>'+esc(t.title)+'</strong><span class="schedule-actions"><button class="text-button" data-edit-task="'+esc(t.id)+'">Edit</button><button class="text-button task-delete" data-delete-task="'+esc(t.id)+'" aria-label="Delete task">Delete</button></span></div><p>'+esc(t.description)+'</p><small>'+esc(t.category)+'</small></div></article>').join('')||'<div class="empty-state"><span class="empty-icon">＋</span><strong>No tasks for this date</strong><p>Add a task or move to another day.</p></div>';
+ document.getElementById('plannedTaskCount').textContent=tasks.length;document.getElementById('selectedTaskSummary').textContent=tasks.length+' planned · '+done+' completed · '+fmtMins(tasks.reduce((n,t)=>n+mins(t),0))+' of focus';document.getElementById('scheduleList').innerHTML=carryOverBanner()+'<div class="planner-progress"><strong>'+done+' of '+tasks.length+' tasks completed</strong><span>'+ (tasks.length?Math.round(done/tasks.length*100):0)+'%</span></div>'+tasks.map(t=>'<article class="schedule-item '+(t.done?'is-done':'')+'"><span class="schedule-time">'+esc(fmtMins(mins(t)))+'</span><i class="timeline-dot"></i><div class="schedule-body"><div class="schedule-title-row"><strong>'+esc(t.title)+'</strong><span class="schedule-actions"><button class="text-button" data-edit-task="'+esc(t.id)+'">Edit</button><button class="text-button task-delete" data-delete-task="'+esc(t.id)+'" aria-label="Delete task">Delete</button></span></div><p>'+esc(t.description)+'</p><small>'+esc(t.category)+(/^https:\/\//.test(t.url||'')?' · <a class="table-link" target="_blank" rel="noreferrer" href="'+esc(t.url)+'">Open problem ↗</a>':'')+'</small></div></article>').join('')||'<div class="empty-state"><span class="empty-icon">＋</span><strong>No tasks for this date</strong><p>Add a task or move to another day.</p></div>';
+ renderProgrammeCalendar();
 }
 function renderRoadmap(){document.getElementById('roadmapList').innerHTML=roadmap.map((w,i)=>'<article class="roadmap-card"><div class="roadmap-week">'+w[0]+'<small>'+w[1]+'</small></div><div><h3>'+esc(w[2])+'</h3><p>'+(i===0?'Your starting point':'Build progressively on the previous week.')+'</p><ul>'+w[3].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="roadmap-outcome"><strong>WEEKLY OUTPUT</strong>'+esc(w[4])+'</div></article>').join('')}
 function renderLearning(){document.getElementById('learningGrid').innerHTML=state.learning.map(l=>'<article class="learning-card"><div class="learning-card-head"><span class="task-tag">'+esc(l.type)+'</span><span class="muted">'+esc(l.status)+'</span></div><h3>'+esc(l.name)+'</h3><p>'+esc(l.detail)+'</p><div class="progress-track"><i style="width:'+Math.max(0,Math.min(100,Number(l.progress)||0))+'%"></i></div><div class="learning-card-foot"><small>'+Number(l.progress||0)+'% complete</small><button class="text-button" data-edit-learning="'+esc(l.id)+'">Update ↗</button></div></article>').join('')||'<div class="empty-state">No learning items yet.</div>';document.getElementById('topicQueue').innerHTML=state.topics.map(t=>'<div class="topic-row"><strong>'+esc(t[0])+'</strong><span>'+esc(t[1])+'</span></div>').join('');renderLearnHarness()}
@@ -119,7 +197,7 @@ function renderLearnHarness(){
  window.momentumBridge?.paint?.();
 }
 function buildMomentumLearningPlan(){
- const tasks=state.tasks.filter(t=>t.date===selectedDate&&['Course','Research','Practice'].includes(t.category)).map(t=>({title:t.title,description:t.description,category:t.category,time:t.time,done:t.done}));
+ const tasks=state.tasks.filter(t=>t.date===selectedDate&&['Course','Research','Practice'].includes(t.category)).map(t=>({title:t.title,description:t.description,category:t.category,time:fmtMins(mins(t)),minutes:mins(t),done:t.done}));
  return {schema:'momentum-learning-plan',version:1,exportedAt:new Date().toISOString(),programme:{name:'Momentum 8-week learning programme',startDate:START,selectedDate},focus:tasks,learning:state.learning.map(({id,name,type,progress,status,detail})=>({id,name,type,progress,status,detail})),topics:state.topics.map(t=>({name:t[0],week:t[1]}))};
 }
 function exportMomentumLearningPlan(){
@@ -138,13 +216,19 @@ function importLearnHarnessBundle(raw,opts={}){
 }
 function downloadJson(data,filename){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function renderProjects(){document.getElementById('projectGrid').innerHTML=state.projects.map(p=>'<article class="project-card"><div class="project-card-top"><span class="task-tag">'+esc(p.repo)+'</span><span class="priority '+(p.priority==='Medium'?'medium':'')+'">'+esc(p.priority)+' priority</span></div><h3>'+esc(p.name)+'</h3><p>'+esc(p.detail)+'</p><div class="milestone"><small>NEXT MILESTONE</small><strong>'+esc(p.next)+'</strong></div><div class="project-link"><a class="table-link" target="_blank" rel="noreferrer" href="https://github.com/Pranesh0805-S/'+encodeURIComponent(p.repo)+'">Open repository ↗</a></div></article>').join('')}
-function renderProblems(){const solved=solvedNames().length;document.getElementById('problemRows').innerHTML=state.problems.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.pattern||'—')+'</td><td><span class="difficulty">'+esc(p.difficulty||'—')+'</span></td><td><select data-problem-status="'+esc(p.id)+'" aria-label="Status for '+esc(p.name)+'">'+['Not started','Attempted','Solved','Revisit'].map(s=>'<option '+(p.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td>'+(p.url?'<a class="table-link" target="_blank" rel="noreferrer" href="'+esc(p.url)+'">Open ↗</a>':'—')+'</td><td><button class="text-button task-delete" data-delete-problem="'+esc(p.id)+'">Remove</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">No problems logged yet.</td></tr>';document.getElementById('dsaCountLarge').textContent=solved;document.getElementById('dsaLargeBar').style.width=Math.min(100,solved/DSA_TARGET*100)+'%';document.getElementById('dsaPercent').textContent=Math.round(Math.min(100,solved/DSA_TARGET*100))+'% of target'}
+function renderProblems(){
+ const solved=solvedNames().length;
+ const fmt=iso=>iso?new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short'}).format(new Date(iso+'T12:00:00')):'—';
+ document.getElementById('problemRows').innerHTML=state.problems.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.pattern||'—')+'</td><td><span class="difficulty">'+esc(p.difficulty||'—')+'</span></td><td><select data-problem-status="'+esc(p.id)+'" aria-label="Status for '+esc(p.name)+'">'+['Not started','Attempted','Solved','Revisit'].map(x=>'<option '+(p.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></td><td class="muted">'+fmt(p.lastPracticed)+(p.revisits?' · revisited ×'+p.revisits:'')+'</td><td>'+(/^https:\/\//.test(p.url||'')?'<a class="table-link" target="_blank" rel="noreferrer" href="'+esc(p.url)+'">Open ↗</a>':'—')+'</td><td><button class="text-button task-delete" data-delete-problem="'+esc(p.id)+'">Remove</button></td></tr>').join('')||'<tr><td colspan="7" class="muted">No problems logged yet.</td></tr>';
+ document.getElementById('dsaCountLarge').textContent=solved;document.getElementById('dsaLargeBar').style.width=Math.min(100,solved/DSA_TARGET*100)+'%';document.getElementById('dsaPercent').textContent=Math.round(Math.min(100,solved/DSA_TARGET*100))+'% of target';
+ window.applyProblemFilter?.();
+}
 function renderJobs(){const statuses=['Applied','Shortlisted','Interview','Pending','Rejected'];document.getElementById('jobRows').innerHTML=state.jobs.map(j=>'<tr><td><strong>'+esc(j.role)+'</strong><br><span class="muted">'+esc(j.company)+'</span></td><td>'+esc(j.location||'—')+'</td><td>'+esc(j.fit||'To assess')+'</td><td><select data-job-status="'+esc(j.id)+'">'+statuses.map(s=>'<option '+(j.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td><td>'+(j.url?'<a class="table-link" target="_blank" rel="noreferrer" href="'+esc(j.url)+'">Original link ↗</a>':'—')+'</td><td><button class="text-button" data-edit-job="'+esc(j.id)+'">Edit</button> <button class="text-button task-delete" data-delete-job="'+esc(j.id)+'">Delete</button></td></tr>').join('')||'<tr><td colspan="6" class="muted">No opportunities logged yet. Add a verified opening when you find one.</td></tr>';document.getElementById('jobStats').innerHTML=[['SCREENED',state.jobs.length],['APPLIED',state.jobs.filter(j=>j.status==='Applied').length],['SHORTLISTED',state.jobs.filter(j=>j.status==='Shortlisted'||j.status==='Interview').length],['PENDING',state.jobs.filter(j=>j.status==='Pending').length]].map(x=>'<div class="job-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('')}
 function renderReview(){const tasks=dayTasks(),done=tasks.filter(t=>t.done).length;document.getElementById('reviewMetrics').innerHTML=[['Tasks completed today',done+' / '+tasks.length],['Focused hours this week',weeklyHours().toFixed(1)+'h'],['DSA solved',solvedNames().length],['Applications logged',state.jobs.length]].map(x=>'<div class="setting-row"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join('');document.getElementById('reflectionHistory').innerHTML=state.reflections.slice().sort((a,b)=>(b.isoDate||'').localeCompare(a.isoDate||'')).map(r=>'<article class="history-item"><strong>'+esc(r.isoDate?formatDate(r.isoDate):r.date)+' · '+esc(r.hours)+' focused hours</strong><p>'+esc(r.text)+'</p></article>').join('')||'<p class="muted">Your check-ins will appear here.</p>';const existing=state.reflections.find(r=>r.isoDate===selectedDate);const savedText=existing?existing.text:'';const moodMatch=savedText.match(/^Mood: ([^\n]+)\n\n/),winsMatch=savedText.match(/Wins \/ blockers: ([\s\S]*?)(?:\n\n|$)/);document.getElementById('reviewMood').value=moodMatch?moodMatch[1]:'';document.getElementById('reviewWins').value=winsMatch?winsMatch[1]:'';document.getElementById('reflection').value=savedText.replace(/^Mood: [^\n]+\n\n/,'').replace(/^Wins \/ blockers: [\s\S]*?(?:\n\n|$)/,'');document.getElementById('hoursInput').value=existing?existing.hours:'';document.getElementById('savedNote').textContent=existing?'Check-in saved for '+formatDate(selectedDate):'No check-in saved for this date yet.'}
 function renderAll(){renderDateLabels();renderOverview();renderPlanner();renderRoadmap();renderLearning();renderProjects();renderProblems();renderJobs();renderReview()}
 function openDialog(title,fields,handler){const d=document.getElementById('itemDialog'),f=document.getElementById('dialogFields');document.getElementById('dialogTitle').textContent=title;f.className='dialog-fields';f.innerHTML=fields;d.showModal();document.getElementById('dialogSave').onclick=e=>{e.preventDefault();const values={};f.querySelectorAll('[name]').forEach(x=>values[x.name]=x.value);if(handler(values)){d.close();save()}}}
-function taskFields(t){return '<div class="field"><label>Task name</label><input name="title" value="'+esc(t.title||'')+'" required maxlength="100"></div><div class="field"><label>Date</label><input name="date" type="date" value="'+esc(t.date||selectedDate)+'" required></div><div class="field"><label>Time</label><input name="time" type="text" placeholder="09:00 or 09:00–10:00" value="'+esc(t.time||'')+'"></div><div class="field"><label>What does done look like?</label><textarea name="description" rows="3">'+esc(t.description||'')+'</textarea></div><div class="field"><label>Category</label><select name="category">'+['Planning','Course','DSA','Projects','Career','Research','Practice','Review'].map(c=>'<option '+((t.category||'Planning')===c?'selected':'')+'>'+c+'</option>').join('')+'</select></div>'}
-function addTask(){openDialog('Add a task',taskFields({date:selectedDate}),v=>{if(!v.title.trim())return false;state.tasks.push({id:uid('task'),...v,done:false});return true})}
+function taskFields(t){return '<div class="field"><label>Task name</label><input name="title" value="'+esc(t.title||'')+'" required maxlength="100"></div><div class="field"><label>Date</label><input name="date" type="date" value="'+esc(t.date||selectedDate)+'" required></div><div class="field"><label>How long will it take? (minutes)</label><input name="minutes" type="number" min="5" max="480" step="5" value="'+esc(String(t.minutes||45))+'" required></div><div class="field"><label>What does done look like?</label><textarea name="description" rows="3">'+esc(t.description||'')+'</textarea></div><div class="field"><label>Category</label><select name="category">'+['Planning','Course','DSA','Projects','Career','Research','Practice','Review'].map(c=>'<option '+((t.category||'Planning')===c?'selected':'')+'>'+c+'</option>').join('')+'</select></div>'}
+function addTask(){openDialog('Add a task',taskFields({date:selectedDate}),v=>{if(!v.title.trim())return false;state.tasks.push({id:uid('task'),...v,minutes:clampMin(v.minutes),order:nextOrder(state.tasks,v.date),done:false});return true})}
 document.getElementById('addTaskBtn').onclick=addTask;
 document.getElementById('quickAdd').onclick=()=>{view('planner');addTask()};
 document.getElementById('datePrev').onclick=()=>setSelectedDate(addDays(selectedDate,-1));
@@ -155,16 +239,16 @@ document.getElementById('addLearningBtn').onclick=()=>openDialog('Add learning i
 document.getElementById('exportLearningPlan').onclick=exportMomentumLearningPlan;
 document.getElementById('importLearnHarness').onclick=()=>document.getElementById('learnHarnessFile').click();
 document.getElementById('learnHarnessFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{importLearnHarnessBundle(JSON.parse(await file.text()))}catch(err){toast(err.message||'Could not import LearnHarness progress.')}e.target.value=''};
-document.getElementById('addProblemBtn').onclick=()=>openDialog('Log a DSA problem','<div class="field"><label>Problem name</label><input name="name" required maxlength="100"></div><div class="field"><label>Pattern</label><input name="pattern" placeholder="Arrays, hashing, two pointers..."></div><div class="field"><label>Difficulty</label><select name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div><div class="field"><label>Status</label><select name="status"><option>Not started</option><option>Attempted</option><option>Revisit</option><option>Solved</option></select></div><div class="field"><label>LeetCode URL</label><input name="url" type="url" placeholder="https://leetcode.com/problems/..."></div>',v=>{if(!v.name.trim())return false;if(state.problems.some(p=>p.name.trim().toLowerCase()===v.name.trim().toLowerCase())){toast('That problem is already logged.');return false}const p={id:uid('dsa'),...v};state.problems.push(p);if(p.status==='Solved')state.solved.push(p.name);return true});
+document.getElementById('addProblemBtn').onclick=()=>openDialog('Log a DSA problem','<div class="field"><label>Problem name</label><input name="name" required maxlength="100"></div><div class="field"><label>Topic</label><input name="pattern" list="dsaTopics" placeholder="Choose or type a topic">'+dsaTopicDatalist()+'</div><div class="field"><label>Difficulty</label><select name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div><div class="field"><label>Status</label><select name="status"><option>Not started</option><option>Attempted</option><option>Revisit</option><option>Solved</option></select></div><div class="field"><label>LeetCode URL</label><input name="url" type="url" placeholder="https://leetcode.com/problems/..."></div>',v=>{if(!v.name.trim())return false;if(state.problems.some(p=>p.name.trim().toLowerCase()===v.name.trim().toLowerCase())){toast('That problem is already logged.');return false}const p={id:uid('dsa'),...v,builtIn:false,lastPracticed:'',revisits:0};state.problems.push(p);if(p.status==='Solved')state.solved.push(p.name);return true});
 document.getElementById('addJobBtn').onclick=()=>openDialog('Add opportunity','<div class="field"><label>Job title</label><input name="role" required></div><div class="field"><label>Company</label><input name="company" required></div><div class="field"><label>Location</label><input name="location"></div><div class="field"><label>Fit assessment</label><select name="fit"><option>Strong</option><option>Possible</option><option>Stretch</option><option>Not suitable</option></select></div><div class="field"><label>Status</label><select name="status"><option>Pending</option><option>Applied</option><option>Shortlisted</option><option>Interview</option><option>Rejected</option></select></div><div class="field"><label>Original job URL</label><input name="url" type="url"></div><div class="field"><label>Next action / missing skills</label><textarea name="next" rows="2"></textarea></div>',v=>{if(!v.role.trim()||!v.company.trim())return false;state.jobs.push({id:uid('job'),...v});return true});
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-task]')){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t){t.done=e.target.checked;save()}}
  if(e.target.matches('[data-job-status]')){const j=state.jobs.find(x=>x.id===e.target.dataset.jobStatus);if(j){j.status=e.target.value;save()}}
- if(e.target.matches('[data-problem-status]')){const p=state.problems.find(x=>x.id===e.target.dataset.problemStatus);if(p){p.status=e.target.value;if(p.status==='Solved'&&!state.solved.some(n=>String(n).toLowerCase()===p.name.toLowerCase()))state.solved.push(p.name);if(p.status!=='Solved')state.solved=state.solved.filter(n=>String(n).toLowerCase()!==p.name.toLowerCase());save()}}
+ if(e.target.matches('[data-problem-status]')){const p=state.problems.find(x=>x.id===e.target.dataset.problemStatus);if(p){p.status=e.target.value;if(['Attempted','Solved','Revisit'].includes(p.status))p.lastPracticed=todayISO();if(p.status==='Revisit')p.revisits=(p.revisits||0)+1;if(p.status==='Solved'&&!state.solved.some(n=>String(n).toLowerCase()===p.name.toLowerCase()))state.solved.push(p.name);if(p.status!=='Solved')state.solved=state.solved.filter(n=>String(n).toLowerCase()!==p.name.toLowerCase());save()}}
 });
 document.addEventListener('click',e=>{
  const goto=e.target.closest('[data-goto]');if(goto)view(goto.dataset.goto);
- const editTask=e.target.closest('[data-edit-task]');if(editTask){const t=state.tasks.find(x=>x.id===editTask.dataset.editTask);if(t)openDialog('Edit task',taskFields(t),v=>{if(!v.title.trim())return false;Object.assign(t,v);return true})}
+ const editTask=e.target.closest('[data-edit-task]');if(editTask){const t=state.tasks.find(x=>x.id===editTask.dataset.editTask);if(t)openDialog('Edit task',taskFields(t),v=>{if(!v.title.trim())return false;const moved=v.date!==t.date;Object.assign(t,v,{minutes:clampMin(v.minutes)});if(moved)t.order=nextOrder(state.tasks.filter(x=>x!==t),v.date);return true})}
  const deleteTask=e.target.closest('[data-delete-task]');if(deleteTask){const t=state.tasks.find(x=>x.id===deleteTask.dataset.deleteTask);if(t&&confirm('Delete “'+t.title+'”?')){state.tasks=state.tasks.filter(x=>x.id!==t.id);save();toast('Task deleted.')}}
  const editLearning=e.target.closest('[data-edit-learning]');if(editLearning){const l=state.learning.find(x=>x.id===editLearning.dataset.editLearning);if(l)openDialog('Update learning progress','<div class="field"><label>Progress (0–100)</label><input name="progress" type="number" min="0" max="100" value="'+Number(l.progress||0)+'"></div><div class="field"><label>Status</label><select name="status">'+['Not started','In progress','Completed','Blocked'].map(s=>'<option '+(l.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class="field"><label>What did you learn / next exercise?</label><textarea name="detail" rows="3">'+esc(l.detail)+'</textarea></div>',v=>{l.progress=Math.max(0,Math.min(100,Number(v.progress)||0));l.status=v.status;l.detail=v.detail;return true})}
  const editJob=e.target.closest('[data-edit-job]');if(editJob){const j=state.jobs.find(x=>x.id===editJob.dataset.editJob);if(j)openDialog('Edit opportunity','<div class="field"><label>Role</label><input name="role" value="'+esc(j.role)+'" required></div><div class="field"><label>Company</label><input name="company" value="'+esc(j.company)+'" required></div><div class="field"><label>Location</label><input name="location" value="'+esc(j.location||'')+'"></div><div class="field"><label>Fit</label><input name="fit" value="'+esc(j.fit||'')+'"></div><div class="field"><label>Status</label><select name="status">'+['Pending','Applied','Shortlisted','Interview','Rejected'].map(s=>'<option '+(j.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div><div class="field"><label>Original URL</label><input name="url" type="url" value="'+esc(j.url||'')+'"></div><div class="field"><label>Next action</label><textarea name="next">'+esc(j.next||'')+'</textarea></div>',v=>{if(!v.role.trim()||!v.company.trim())return false;Object.assign(j,v);return true})}
@@ -182,7 +266,39 @@ document.getElementById('saveReflection').onclick=()=>{
 };
 document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='momentum-backup-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Backup exported.')};
 document.getElementById('importData').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const raw=JSON.parse(await file.text());if(!raw||typeof raw!=='object'||!Array.isArray(raw.tasks)||!Array.isArray(raw.projects))throw Error('Invalid backup');state=normalizeState(raw);selectedDate=state.selectedDate||selectedDate;save();toast('Backup restored on this device.')}catch{toast('Backup is invalid. Your current data was kept.')}e.target.value=''};
-document.getElementById('resetData').onclick=()=>{const confirmation=prompt('This permanently resets local progress. Type RESET to continue:');if(confirmation==='RESET'){state=structuredClone(defaults);selectedDate=todayISO()<START?START:todayISO();save();toast('Local progress reset.')}else if(confirmation!==null)toast('Reset cancelled. Type RESET exactly to confirm.')};
-document.getElementById('loadDemoData')?.addEventListener('click',()=>{if(confirm('Replace the current workspace with the built-in sample plan? Export a backup first if you want to keep this data.')){state=structuredClone(defaults);selectedDate=START;save();toast('Sample workspace loaded.')}});
+document.getElementById('resetData').onclick=()=>{const confirmation=prompt('This permanently resets local progress. Type RESET to continue:');if(confirmation==='RESET'){state=normalizeState(structuredClone(defaults));selectedDate=todayISO()<START?START:todayISO();save();toast('Local progress reset.')}else if(confirmation!==null)toast('Reset cancelled. Type RESET exactly to confirm.')};
+document.getElementById('loadDemoData')?.addEventListener('click',()=>{if(confirm('Replace the current workspace with the built-in sample plan? Export a backup first if you want to keep this data.')){state=normalizeState(structuredClone(defaults));selectedDate=START;save();toast('Sample workspace loaded.')}});
 document.getElementById('resetData').setAttribute('aria-describedby','resetWarning');
+const dsaTopicDatalist=()=>'<datalist id="dsaTopics">'+DSA_TOPICS.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist>';
+function overdueTasks(){const today=todayISO();return state.tasks.filter(t=>!t.done&&t.date<today&&t.date>=START)}
+function carryOverBanner(){
+ const late=overdueTasks();if(!late.length)return '';
+ return '<div class="carry-banner" role="status"><span><strong>'+late.length+' unfinished task'+(late.length===1?'':'s')+' from earlier days</strong> · '+fmtMins(late.reduce((n,t)=>n+mins(t),0))+'. Each task should be finished on its own day, so move them to today or tick them off.</span><button class="secondary-button" data-move-overdue>Move to today</button></div>';
+}
+function moveOverdueToToday(){
+ const late=overdueTasks();if(!late.length)return;
+ const today=todayISO()<START?START:todayISO();
+ late.forEach(t=>{t.date=today;t.order=nextOrder(state.tasks.filter(x=>x!==t),today)});
+ selectedDate=today;save();toast(late.length+' task'+(late.length===1?'':'s')+' moved to today.');
+}
+function renderProgrammeCalendar(){
+ const el=document.getElementById('programmeCalendar');if(!el)return;
+ const today=todayISO(),byDate=new Map();
+ state.tasks.forEach(t=>{const e=byDate.get(t.date)||{n:0,d:0};e.n++;if(t.done)e.d++;byDate.set(t.date,e)});
+ const dow=iso=>new Intl.DateTimeFormat('en-IN',{weekday:'short'}).format(new Date(iso+'T12:00:00'));
+ const long=iso=>new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long'}).format(new Date(iso+'T12:00:00'));
+ el.innerHTML='<div class="panel-heading"><div><span class="eyebrow">ALL 8 WEEKS</span><h2>Programme calendar</h2></div><span class="muted">Tap any day to open its plan</span></div><div class="cal-grid">'+roadmap.map((w,wi)=>{
+  let wn=0,wd=0;
+  const days=Array.from({length:7},(_,d)=>{
+   const iso=addDays(START,wi*7+d),e=byDate.get(iso)||{n:0,d:0};wn+=e.n;wd+=e.d;
+   const cls=(iso===selectedDate?' is-selected':'')+(iso===today?' is-today':'')+(e.n&&e.d===e.n?' is-complete':'')+(iso<today&&e.n&&e.d<e.n?' is-missed':'');
+   return '<button class="cal-day'+cls+'" data-cal-date="'+iso+'" aria-label="'+esc(long(iso))+': '+e.d+' of '+e.n+' tasks done"'+(iso===selectedDate?' aria-current="date"':'')+'><span class="cal-dow">'+dow(iso)+'</span><strong>'+Number(iso.slice(8))+'</strong><span class="cal-meta">'+(e.n?e.d+'/'+e.n:'—')+'</span><i class="cal-bar"><b style="width:'+(e.n?Math.round(e.d/e.n*100):0)+'%"></b></i></button>';
+  }).join('');
+  return '<div class="cal-week"><div class="cal-week-label"><strong>Week '+(wi+1)+'</strong><small>'+esc(w[1])+'</small><small>'+wd+'/'+wn+' done</small></div><div class="cal-days">'+days+'</div></div>';
+ }).join('')+'</div>';
+}
+document.addEventListener('click',e=>{
+ const cal=e.target.closest('[data-cal-date]');if(cal){setSelectedDate(cal.dataset.calDate);return}
+ if(e.target.closest('[data-move-overdue]'))moveOverdueToToday();
+});
 renderAll();

@@ -96,7 +96,8 @@
       <section class="view" id="view-planner">
         <div class="page-heading compact"><div><div class="eyebrow" id="plannerDateLabel">DAILY PLAN</div><h1>Daily planner</h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">Add task <kbd class="shortcut-hint">N</kbd></button></div>
         <div class="planner-summary"><div><small>YOUR SELECTED DAY</small><strong id="selectedDateText">Today</strong><span id="selectedTaskSummary">Plan a focused day, one task at a time.</span></div><div class="summary-hours"><strong id="plannedTaskCount">0</strong><small>TASKS PLANNED</small></div></div><div class="date-toolbar"><button class="secondary-button" id="datePrev" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="secondary-button" id="dateToday">Today</button><input type="date" id="selectedDate" aria-label="Choose planner date"><button class="secondary-button" id="dateNext" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div>
-        <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><div><span class="eyebrow">FOCUS BLOCKS</span><h2>Schedule</h2></div><span class="muted">Select a date above</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel"><span class="eyebrow">SUCCESS LOOKS LIKE</span><h2>Five tangible outputs</h2><ol><li>Course curriculum reviewed and first lesson started.</li><li>One C++ DSA problem attempted.</li><li>Three repositories assessed.</li><li>Two suitable job opportunities reviewed.</li><li>One DevMate milestone written down.</li></ol><div class="note-box">Don't rush through tasks just to tick boxes. Record honest progress.</div></aside></div>
+        <section class="panel programme-calendar" id="programmeCalendar" aria-label="Programme calendar"></section>
+        <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><div><span class="eyebrow">FOCUS BLOCKS</span><h2>Schedule</h2></div><span class="muted">Finish each task on its day. The order is a guide, not a clock.</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel"><span class="eyebrow">SUCCESS LOOKS LIKE</span><h2>Five tangible outputs</h2><ol><li>Course curriculum reviewed and first lesson started.</li><li>One C++ DSA problem attempted.</li><li>Three repositories assessed.</li><li>Two suitable job opportunities reviewed.</li><li>One DevMate milestone written down.</li></ol><div class="note-box">Don't rush through tasks just to tick boxes. Record honest progress.</div></aside></div>
       </section>
 
       <section class="view" id="view-roadmap">
@@ -129,9 +130,22 @@
 
       <section class="view" id="view-leetcode">
         <div class="page-heading compact"><div><div class="eyebrow">C++ · PROGRESSIVE DSA</div><h1>DSA practice</h1><p class="subheading">Start with patterns. Build the habit of explaining your approach before coding.</p></div><button class="primary-button" id="addProblemBtn">Log problem</button></div>
+        <div class="dsa-tabs" role="tablist" aria-label="DSA sections"><button class="dsa-tab is-active" role="tab" aria-selected="true" data-dsa-tab="practice">Practice</button><button class="dsa-tab" role="tab" aria-selected="false" data-dsa-tab="study">Study lessons</button></div>
+        <div data-dsa-pane="practice">
         <div class="dsa-overview"><div><small>PROBLEMS SOLVED</small><strong id="dsaCountLarge">0</strong><span>Target: 40 over eight weeks</span></div><div class="dsa-progress"><div class="progress-track"><i id="dsaLargeBar"></i></div><small id="dsaPercent">0% of target</small></div><div class="dsa-language">C++ <small>PRIMARY LANGUAGE</small></div></div>
-        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Hints first · solutions after an honest attempt</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Pattern</th><th>Difficulty</th><th>Status</th><th>Link</th><th>Actions</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
-        <div class="panel concept-panel"><span class="eyebrow">NEXT UP</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum <i data-lucide="external-link"></i></a></div>
+        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Built-in problem library · add your own · mark Revisit to practise again</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Topic</th><th>Difficulty</th><th>Status</th><th>Last practised</th><th>Link</th><th>Actions</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
+        <div class="panel concept-panel"><span class="eyebrow">NEXT UP</span><h2>Big-O, arrays & loops</h2><p>Know why a single pass is O(n), why nested loops often become O(n²), and when extra memory changes the space complexity.</p><a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noreferrer">Start with Two Sum <i data-lucide="external-link"></i></a> <button class="text-button" type="button" data-study-url="https://byte-sized-algorithms.vercel.app/#/big-o/1">Study the Big-O lesson →</button></div>
+      
+        </div>
+        <div data-dsa-pane="study" hidden>
+          <section class="panel study-panel">
+            <div class="panel-heading"><div><span class="eyebrow">STEP-BY-STEP LESSONS</span><h2>Algo Lab</h2></div><a class="secondary-button" id="algoOpen" href="https://byte-sized-algorithms.vercel.app/#/big-o/1" target="_blank" rel="noreferrer">Open in new tab <i data-lucide="external-link"></i></a></div>
+            <p class="muted">Short visual DSA lessons from byte-sized-algorithms.vercel.app, opened here so you can learn an idea and then switch to Practice.</p>
+            <div class="study-controls"><button class="secondary-button" type="button" data-study-url="https://byte-sized-algorithms.vercel.app/#/big-o/1">Big-O · lesson 1</button><input id="algoLink" placeholder="Paste another lesson link from the site" aria-label="Algo Lab lesson link"><button class="secondary-button" type="button" id="algoGo">Go</button></div>
+            <iframe id="algoFrame" class="study-frame" title="Algo Lab DSA lessons" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+            <p class="muted tiny">If the lesson area stays blank, the site does not allow being shown inside other pages. Use “Open in new tab” instead.</p>
+          </section>
+        </div>
       </section>
 
       <section class="view" id="view-jobs">
@@ -161,9 +175,11 @@
   <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close"><i data-lucide="x"></i></button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
   <div class="toast" id="toast" role="status"></div><section class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-label="Command palette"><div class="palette-panel"><div class="palette-search"><i data-lucide="search"></i><input id="paletteInput" placeholder="Jump to a page or run an action…" autocomplete="off"><kbd>ESC</kbd></div><div class="palette-results" id="paletteResults"></div><div class="palette-footer"><span>Arrow keys to navigate</span><span>Enter to select</span><span>Esc Close</span></div></div></section>
   <script src="icons.js" defer></script>
+  <script src="dsa-library.js" defer></script>
   <script src="app.js" defer></script>
   <script src="productivity-ui.js" defer></script>
   <script src="section-enhancements.js" defer></script>
   <script src="bridge.js" defer></script>
+  <script src="dsa-study.js" defer></script>
 </body>
 </html>

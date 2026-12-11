@@ -31,9 +31,27 @@
  // DSA search + difficulty filter; original status editing remains delegated to app.js.
  const problemTable=$('#problemRows');
  if(problemTable){
-  const bar=document.createElement('div');bar.className='table-tools';bar.innerHTML='<label class="search-field"><i data-lucide="search"></i><input id="problemSearch" placeholder="Search problems or patterns" aria-label="Search problems"></label><select id="difficultyFilter" aria-label="Filter by difficulty"><option value="">All difficulties</option><option>Easy</option><option>Medium</option><option>Hard</option></select>';
+  const bar=document.createElement('div');bar.className='table-tools';
+  const topicOptions=(typeof DSA_TOPICS!=='undefined'?DSA_TOPICS:[]).map(t=>'<option>'+t.replace(/&/g,'&amp;')+'</option>').join('');
+  bar.innerHTML='<label class="search-field"><i data-lucide="search"></i><input id="problemSearch" placeholder="Search problems or topics" aria-label="Search problems"></label>'+
+   '<select id="topicFilter" aria-label="Filter by topic"><option value="">All topics</option>'+topicOptions+'</select>'+
+   '<select id="difficultyFilter" aria-label="Filter by difficulty"><option value="">All difficulties</option><option>Easy</option><option>Medium</option><option>Hard</option></select>'+
+   '<select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option>Not started</option><option>Attempted</option><option>Solved</option><option>Revisit</option></select>'+
+   '<span class="muted tiny" id="problemCount" aria-live="polite"></span>';
   problemTable.closest('.panel')?.querySelector('.panel-heading')?.after(bar);
-  function filterProblems(){const q=$('#problemSearch').value.toLowerCase(),d=$('#difficultyFilter').value;$$('#problemRows tr').forEach(tr=>{const text=tr.textContent.toLowerCase(),diff=tr.children[2]?.textContent.trim();tr.hidden=!(text.includes(q)&&(!d||diff===d))})}
+  function filterProblems(){
+   const q=$('#problemSearch').value.toLowerCase(),d=$('#difficultyFilter').value,t=$('#topicFilter').value,st=$('#statusFilter').value;
+   let shown=0,total=0;
+   $$('#problemRows tr').forEach(tr=>{
+    if(tr.children.length<4){return}
+    total+=1;
+    const text=tr.textContent.toLowerCase(),diff=tr.children[2]?.textContent.trim(),topic=tr.children[1]?.textContent.trim(),status=tr.querySelector('select')?.value;
+    const ok=text.includes(q)&&(!d||diff===d)&&(!t||topic===t)&&(!st||status===st);
+    tr.hidden=!ok;if(ok)shown+=1;
+   });
+   const c=$('#problemCount');if(c)c.textContent=total?('Showing '+shown+' of '+total):'';
+  }
+  window.applyProblemFilter=filterProblems;
   bar.addEventListener('input',filterProblems);bar.addEventListener('change',filterProblems);
  }
  // Job pipeline: switch between the existing table and a Kanban projection.

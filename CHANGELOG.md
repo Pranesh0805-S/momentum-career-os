@@ -1,5 +1,11 @@
 # Momentum redesign changelog
 
+## Daily plan, DSA library and Algo Lab (service worker v5)
+- Tasks now have a duration (e.g. "45 min") instead of a clock time. Old saved times are converted automatically. Each task is meant to be finished on its own day; unfinished tasks from earlier days show a "Move to today" banner.
+- Programme calendar: all 8 weeks x 7 days on the Daily planner, with done/total per day. Click any day to open its plan. A generated plan (flagged `auto`) fills days that have no tasks; existing tasks are never overwritten.
+- Built-in DSA library: about 125 problems with name, topic, difficulty and LeetCode link. Practice table gains Topic, Last practised and revisit counts, plus search, topic, difficulty and status filters.
+- DSA "Study" tab embeds Algo Lab (byte-sized-algorithms.vercel.app) with an "Open in new tab" fallback and a lesson-link box (only that host is accepted).
+
 ## LearnHarness live sync (plugin v1.1.0)
 - Plugin backend now runs a token-protected server on 127.0.0.1 (allowed origin: the Momentum site) with code-based pairing, hashed tokens, rate-limited pairing and Host/Origin checks.
 - New Momentum `bridge.js`: Connect dialog, Sync now, auto-sync on open/every 5 minutes, and Disconnect. Manual JSON import/export is unchanged.
