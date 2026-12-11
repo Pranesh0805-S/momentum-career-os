@@ -65,8 +65,6 @@ a{color:inherit}
 }
 .brand strong{display:block;font:800 16px/1.1 Manrope,sans-serif;letter-spacing:-.6px}
 .brand small{display:block;margin-top:5px;color:var(--sidebar-muted);font-size:8px;letter-spacing:1.6px}
-.side-label{padding:0 12px 10px;color:#737b70;font-size:9px;font-weight:700;letter-spacing:1.5px}
-.nav-list{display:grid;gap:4px}
 .nav-item{
   width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;
   border:1px solid transparent;border-radius:8px;background:transparent;
@@ -78,34 +76,18 @@ a{color:inherit}
   color:#fff;background:#303831;border-color:#3a443b;
   box-shadow:inset 2px 0 var(--accent)
 }
-.nav-icon{width:17px;flex:none;text-align:center;color:#929b8e;font-size:15px}
-.nav-item.active .nav-icon{color:#9db2ff}
 .sidebar-bottom{margin-top:auto;padding-top:25px}
-.privacy-note{
-  display:flex;align-items:center;gap:10px;margin:0 2px 13px;padding:11px 10px;
-  border:1px solid #343b33;border-radius:8px;background:#272c26
-}
 .privacy-dot,.chip-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#6eaa7f}
-.privacy-note strong,.privacy-note small{display:block}
-.privacy-note strong{font-size:10px;color:#d9ded4}
-.privacy-note small{margin-top:3px;color:#858e82;font-size:9px}
-.profile-mini{display:flex;align-items:center;gap:10px;margin-top:12px;padding:14px 8px 0;border-top:1px solid #363d35}
 .avatar{
   width:34px;height:34px;display:grid;place-items:center;flex:none;
   border-radius:50%;background:#e6e9df;color:#353d32;font-size:10px;font-weight:800
 }
-.profile-mini strong,.profile-mini small{display:block}
-.profile-mini strong{font-size:11px;color:#e6e9e1}
-.profile-mini small{margin-top:3px;color:#8c9488;font-size:9px}
 .main{min-height:100vh;margin-left:248px;padding:0 42px 30px;max-width:1800px}
 .topbar{
   height:66px;display:flex;align-items:center;justify-content:space-between;gap:16px;
   position:sticky;top:0;z-index:15;background:var(--paper);
   border-bottom:1px solid var(--line)
 }
-.breadcrumb{color:var(--muted);font-size:11px}
-.breadcrumb span{padding:0 9px;color:#c0c2ba}
-.breadcrumb strong{color:var(--ink-soft);font-weight:700}
 .top-actions{display:flex;align-items:center;gap:9px}
 .today-pill{
   padding:8px 11px;border:1px solid var(--line);border-radius:7px;
@@ -117,7 +99,6 @@ a{color:inherit}
   transition:background .18s,border-color .18s,color .18s
 }
 .icon-button:hover,.mobile-menu:hover{background:var(--accent-soft);border-color:#d5ddff;color:var(--accent)}
-.mobile-menu{display:none}
 .view{display:none;padding-top:30px}
 .view.active{display:block;animation:pageEnter .28s var(--ease) both}
 @keyframes pageEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
@@ -144,21 +125,6 @@ h3{font:700 13px/1.4 Manrope,sans-serif;letter-spacing:-.2px}
   padding:8px 11px;border:1px solid var(--line);border-radius:7px;
   background:var(--surface);color:#767d70;font-size:9px;font-weight:700;letter-spacing:.8px
 }
-.week-chip strong{color:#3e493d;font-size:9px}
-.welcome-strip{
-  display:flex;align-items:center;justify-content:space-between;gap:24px;
-  margin-bottom:17px;padding:22px 24px;overflow:hidden;
-  border:1px solid #30372f;border-radius:11px;background:#292f29;color:#fff
-}
-.strip-kicker{display:block;margin-bottom:8px;color:#aab3a3;font-size:9px;font-weight:700;letter-spacing:1.5px}
-.welcome-strip>div:first-child>strong{
-  display:block;color:#f5f5ef;font:700 16px/1.4 Manrope,sans-serif;letter-spacing:-.25px
-}
-.welcome-strip p{margin:6px 0 0;color:#adb4a8;font-size:11px}
-.strip-date{text-align:right;min-width:100px;padding-left:22px;border-left:1px solid #485047}
-.strip-date small{display:block;color:#a2aa9c;font-size:8px;letter-spacing:1.2px}
-.strip-date strong{display:block;margin:4px 0;color:#fff;font:800 30px/1 Manrope,sans-serif;letter-spacing:-1px}
-.strip-date strong span{font-size:11px;letter-spacing:0}
 .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}
 .stat-card,.panel,.learning-card,.project-card,.job-stat,.roadmap-card,.target-roles{
   min-width:0;border:1px solid var(--line);border-radius:var(--radius);
@@ -169,14 +135,6 @@ h3{font:700 13px/1.4 Manrope,sans-serif;letter-spacing:-.2px}
   transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--shadow-raised)
 }
 .stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#858a80;font-size:10px;font-weight:600}
-.stat-icon{
-  width:28px;height:28px;display:grid;place-items:center;border-radius:7px;
-  background:#f0f1eb;color:#66705f;font-size:13px
-}
-.stat-icon.blue{background:var(--accent-soft);color:var(--accent)}
-.stat-icon.green{background:var(--green-soft);color:var(--green)}
-.stat-icon.amber{background:var(--amber-soft);color:var(--amber)}
-.stat-icon.violet{background:var(--violet-soft);color:var(--violet)}
 .stat-card>strong{display:block;margin:9px 0 10px;color:#292e27;font:800 26px/1.1 Manrope,sans-serif;letter-spacing:-1px}
 .stat-card>strong small{color:#9a9e95;font:500 10px "DM Sans",sans-serif;letter-spacing:0}
 .progress-track{height:5px;overflow:hidden;border-radius:20px;background:#eceee7}
@@ -461,7 +419,6 @@ button:active{transform:translateY(1px)}
   body.nav-open{overflow:hidden}
   .main{margin-left:0;padding:0 24px 26px}
   .topbar{height:58px}
-  .mobile-menu{display:grid}
   .topbar{justify-content:flex-start}
   .top-actions{margin-left:auto}
   .stat-grid,.job-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -484,15 +441,10 @@ button:active{transform:translateY(1px)}
 @media(max-width:480px){
   .main{padding:0 12px 20px}
   .topbar{height:52px}
-  .breadcrumb{font-size:10px}
   .today-pill{padding:7px 8px;font-size:9px}
   .icon-button,.mobile-menu{width:33px;height:33px}
   h1{font-size:29px}
   .subheading{font-size:11px}
-  .welcome-strip{padding:17px;gap:12px}
-  .welcome-strip>div:first-child>strong{font-size:14px}
-  .strip-date{min-width:75px;padding-left:13px}
-  .strip-date strong{font-size:25px}
   .stat-grid,.job-stats{gap:8px}
   .stat-card{padding:13px}
   .stat-card>strong{font-size:23px}

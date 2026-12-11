@@ -26,7 +26,7 @@ const seedTasks = [
 ];
 const defaults = {
  tasks: seedTasks.map((x,i)=>({id:'task-'+i,date:START,time:x[0],title:x[1],description:x[2],category:x[3],done:false})),
- solved:[],hours:0,jobs:[],reflections:[],
+ solved:[],jobs:[],reflections:[],
  learning:[
   {id:'learn-1',name:'Data Analytics Masters 2026',type:'Course',progress:0,status:'Not started',detail:'Start with the course curriculum and introductory modules.'},
   {id:'learn-2',name:'Claude courses',type:'Course',progress:35,status:'In progress',detail:'Claude 101 completed; select the next course after reviewing gaps.'},
@@ -171,12 +171,11 @@ function weekStart(iso){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-
 function weeklyHours(){const start=weekStart(selectedDate),end=addDays(start,6);return state.reflections.reduce((sum,r)=>r.isoDate&&r.isoDate>=start&&r.isoDate<=end?sum+(Number(r.hours)||0):sum,0)}
 function dayTasks(){return state.tasks.filter(t=>t.date===selectedDate).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0))}
 function dayLabel(iso){return new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short'}).format(new Date(iso+'T12:00:00'))}
-function view(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const names={overview:'Overview',planner:'Daily planner',roadmap:'8-week roadmap',learning:'Learning tracker',projects:'Projects & GitHub',leetcode:'DSA practice',jobs:'Job pipeline',review:'Weekly review',settings:'Settings & backup'};document.getElementById('crumb').textContent=names[name]||'Overview';closeSidebar();window.scrollTo({top:0,behavior:'smooth'})}
+function view(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));closeSidebar();window.scrollTo({top:0,behavior:'smooth'})}
 function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarBackdrop').classList.add('show');document.body.classList.add('nav-open')}
 function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarBackdrop').classList.remove('show');document.body.classList.remove('nav-open')}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.goto)));
-document.getElementById('mobileMenu')?.addEventListener('click',()=>document.getElementById('sidebar').classList.contains('open')?closeSidebar():openSidebar());
 document.getElementById('sidebarBackdrop').addEventListener('click',closeSidebar);
 document.getElementById('todayLabel').textContent=dayLabel(todayISO());
 function setSelectedDate(iso){if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return;selectedDate=iso;save()}
