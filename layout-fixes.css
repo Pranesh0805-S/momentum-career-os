@@ -96,3 +96,5 @@ html,body{overflow-x:clip}
 .cal-day.is-complete .cal-bar b{background:var(--success,#3fb97c)}
 .cal-day.is-missed{border-color:var(--warning,#d99a2b)}
 @media(max-width:820px){.programme-calendar{padding:12px}.cal-head,.cal-week{grid-template-columns:36px minmax(0,1fr)}.cal-head>span:last-child{display:none}.cal-week-label small,.cal-count{display:none}.cal-day{height:30px}}
+/* Difficulty badges (class names are built in JS) */
+.difficulty-easy{background:rgba(66,201,148,.12);color:var(--success)}.difficulty-medium{background:rgba(232,180,92,.13);color:var(--warning)}.difficulty-hard{background:rgba(240,113,120,.13);color:var(--danger)}

@@ -1,5 +1,11 @@
 # Momentum redesign changelog
 
+## Cleanup (service worker v7)
+- Deleted 4 files that were never loaded: `kinetic-motion.js`, `spatial-motion.js`, `glass-tokens.css`, `liquid-glass.css` (about 42 KB).
+- Removed about 50 unused CSS rules, a dead `#mobileMenu` listener, an unused `viewRoot`, an unused `state.hours` default and an unused `.liquid-glass-card` class.
+- Single source of truth: theme is applied only by the inline script in `index.html`; the page title and breadcrumb are set only by `syncNavigation`; palette commands now navigate through the normal nav buttons.
+- Screenshots of all 9 views (dark and light, desktop and mobile) are pixel-identical before and after.
+
 ## Your 8-week plan, compact calendar (service worker v6)
 - The roadmap and the day-by-day plan now follow your own 8-week plan (Mon-Sat, Sunday optional rest). Tasks show durations only, no clock times. Each day has 8 tasks: plan, learn, hands-on practice, LeetCode, project, DSA revision, career, review.
 - Weeks now run Monday-Sunday: Dec 11-13 are set-up days, Week 1 starts Mon Dec 14 and Week 8 ends Sun Feb 7.

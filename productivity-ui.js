@@ -2,9 +2,6 @@
 (()=>{'use strict';
  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
  const root=document.documentElement,sidebar=$('#sidebar'),palette=$('#commandPalette'),input=$('#paletteInput'),results=$('#paletteResults');
- const prefersLight=matchMedia('(prefers-color-scheme: light)').matches;
- const storedTheme=localStorage.getItem('momentum-theme');
- root.dataset.theme=storedTheme||(prefersLight?'light':'dark');
  let iconFrame=0;
  function icons(){if(iconFrame)return;iconFrame=requestAnimationFrame(()=>{iconFrame=0;window.lucide?.createIcons?.({attrs:{'stroke-width':1.75}})})}
  function setTheme(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('momentum-theme',root.dataset.theme);icons()}
@@ -23,7 +20,7 @@
   if($('#crumb'))$('#crumb').textContent=pageNames[active]||'Overview';
   if($('#pageSubtitle'))$('#pageSubtitle').textContent=pageDescriptions[active]||'';document.title=(pageNames[active]||'Overview')+' · Momentum';
  }
- const viewRoot=$('.main');const viewObserver=new MutationObserver(syncNavigation);$$('.view').forEach(v=>viewObserver.observe(v,{attributes:true,attributeFilter:['class']}));
+ const viewObserver=new MutationObserver(syncNavigation);$$('.view').forEach(v=>viewObserver.observe(v,{attributes:true,attributeFilter:['class']}));
  document.addEventListener('click',e=>{
   const nav=e.target.closest('[data-view]');if(nav){$('#moreSheet')?.classList.remove('open');setTimeout(syncNavigation,0)}
  });
@@ -33,8 +30,8 @@
  const commands=[
   ...Object.entries(pageNames).map(([id,label])=>({label,detail:'Go to page',icon:'panel-top',run:()=>document.querySelector('.nav-item[data-view="'+id+'"]')?.click()})),
   {label:'Add a task',detail:'Create a planner item',icon:'plus',run:()=>$('#quickAdd')?.click()},
-  {label:'Log a problem',detail:'Add a DSA problem',icon:'braces',run:()=>{$('#view-leetcode').classList.add('active');document.querySelectorAll('.view').forEach(v=>{if(v.id!=='view-leetcode')v.classList.remove('active')});syncNavigation();$('#addProblemBtn')?.click()}},
-  {label:'Add an opportunity',detail:'Update your job pipeline',icon:'briefcase-business',run:()=>{$('#view-jobs').classList.add('active');document.querySelectorAll('.view').forEach(v=>{if(v.id!=='view-jobs')v.classList.remove('active')});syncNavigation();$('#addJobBtn')?.click()}}
+  {label:'Log a problem',detail:'Add a DSA problem',icon:'braces',run:()=>{document.querySelector('.nav-item[data-view="leetcode"]')?.click();$('#addProblemBtn')?.click()}},
+  {label:'Add an opportunity',detail:'Update your job pipeline',icon:'briefcase-business',run:()=>{document.querySelector('.nav-item[data-view="jobs"]')?.click();$('#addJobBtn')?.click()}}
  ];
  let selected=0,filtered=commands;
  function drawResults(){
