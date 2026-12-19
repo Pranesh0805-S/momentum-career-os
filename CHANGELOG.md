@@ -1,5 +1,12 @@
 # Momentum redesign changelog
 
+## Course-site redesign (service worker v9)
+- New look modelled on a course site: hero with a live code window, a learning path of 8 weeks with an "x of 40 lessons complete" counter, one page per week, text-size control.
+- No sign-in and no user list; everything is local to the browser.
+- Kept: job tracker, LearnHarness page and plugin sync, weekly check-in, backup/restore.
+- Removed: DSA library, Algo Lab, calendar, daily planner, portfolio/open-source/interview pages, sidebar, command palette, icon library. Their content now lives on the week pages. The 3 weekly coding problems stay as 30-minute tasks linking to LeetCode topic pages.
+- Old styles and scripts replaced by one `site.css` and one `app.js`. Saved data migrates (plan version 5): jobs, reflections, LearnHarness sessions and ticked lessons are kept.
+
 ## AI/ML engineer roadmap (service worker v8)
 - The old plan is gone. The 8-week plan now comes from `AI_ML_engineer_roadmap_8-week_and_4-week_plan.md` (19 Dec 2026): Sat 19 and Sun 20 Dec are set-up days, Week 1 starts Mon 21 Dec, Week 8 ends Sun 14 Feb 2027.
 - Weekdays: Learn 80, Build 100, Aptitude 30, Interview 30 minutes. Saturday: deliverable plus the open-source action. Sunday: finish, README, 30-question mock, mock interview, check-in. Weeks 1 to 5 add up to exactly 32 hours; the 3 weekly coding problems are taken out of the Build block on Mon, Wed and Fri.

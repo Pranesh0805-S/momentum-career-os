@@ -4,17 +4,11 @@ A responsive, local-first dashboard for an eight-week AI/ML engineer roadmap: le
 
 ## What's included
 
-- Daily planner with editable tasks and completion checkboxes
-- Eight-week AI/ML roadmap: set-up days 19 to 20 December 2026, Week 1 from **21 December 2026**
-- Free learning links for every topic and a LearnHarness teach prompt per Learn block
-- Open-source PR tracker and interview prep (aptitude, question bank, redo log)
-- Course and technical learning progress tracker
-- Project portfolio tracker preloaded with the user's six priority projects
-- Python coding-practice log (3 problems a week)
-- Job application pipeline with role, company, fit, status and original URL
-- Daily reflections and focused-hour tracking
-- JSON export/import for backups and manual device transfer
-- Responsive laptop, tablet and mobile layouts
+- A week-by-week course site for the 8-week AI/ML roadmap: one page per week, a day card for every day with free lessons, the build step, tasks and interview questions
+- No login, no accounts, no user list. Progress stays in your browser (`localStorage`)
+- Job tracker: table or board, search, status, fit, date applied, original URL
+- LearnHarness page: teach prompt per lesson and live sync through the Momentum Learning Bridge plugin
+- Weekly check-in, text-size control, light and dark theme, JSON backup and restore (footer link)
 
 ## Run locally
 
