@@ -1,14 +1,16 @@
 # Momentum — Personal Career OS
 
-A responsive, local-first productivity dashboard for an eight-week learning, project and job-search programme.
+A responsive, local-first dashboard for an eight-week AI/ML engineer roadmap: learning links with LearnHarness, builds, open source, interview prep and a job pipeline.
 
 ## What's included
 
 - Daily planner with editable tasks and completion checkboxes
-- Eight-week roadmap beginning **11 December 2026**
+- Eight-week AI/ML roadmap: set-up days 19 to 20 December 2026, Week 1 from **21 December 2026**
+- Free learning links for every topic and a LearnHarness teach prompt per Learn block
+- Open-source PR tracker and interview prep (aptitude, question bank, redo log)
 - Course and technical learning progress tracker
 - Project portfolio tracker preloaded with the user's six priority projects
-- C++ DSA problem log
+- Python coding-practice log (3 problems a week)
 - Job application pipeline with role, company, fit, status and original URL
 - Daily reflections and focused-hour tracking
 - JSON export/import for backups and manual device transfer
@@ -52,11 +54,10 @@ For secure multi-device sync, add real authentication and a server-side database
 
 ## Programme assumptions
 
-- Start date: 11 December 2026
-- Working window: 9:00 AM–6:00 PM
-- Focus target: 7–8 hours/day
-- Primary DSA language: C++
-- LeetCode target: approximately 40 problems over eight weeks
+- Start date: 19 December 2026 (Week 1 starts 21 December)
+- Target: 32 hours a week
+- Language: Python only
+- Coding target: 3 problems a week
 
 The roadmap is a planning baseline and should be adjusted based on actual progress and job interviews.
 

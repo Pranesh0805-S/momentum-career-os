@@ -1,5 +1,14 @@
 # Momentum redesign changelog
 
+## AI/ML engineer roadmap (service worker v8)
+- The old plan is gone. The 8-week plan now comes from `AI_ML_engineer_roadmap_8-week_and_4-week_plan.md` (19 Dec 2026): Sat 19 and Sun 20 Dec are set-up days, Week 1 starts Mon 21 Dec, Week 8 ends Sun 14 Feb 2027.
+- Weekdays: Learn 80, Build 100, Aptitude 30, Interview 30 minutes. Saturday: deliverable plus the open-source action. Sunday: finish, README, 30-question mock, mock interview, check-in. Weeks 1 to 5 add up to exactly 32 hours; the 3 weekly coding problems are taken out of the Build block on Mon, Wed and Fri.
+- New `curriculum.js` holds every week: topics for Mon to Fri, free links (YouTube, courses, official docs), build steps, interview questions, aptitude topics, open-source targets and portfolio data.
+- Learn with LearnHarness: each Learn block is a segment with links and a ready teach prompt (copy button). The bridge now sends `segments` to the plugin (Momentum Learning Bridge 1.2.0).
+- New pages: Open source (ladder, target repos, PR tracker, terminal flow) and Interview prep (aptitude schedule, question bank, 3-day redo log, mock scores). Weekly review has the weekly check-in from the document. Projects became Portfolio projects (4 flagship plus 6 pinned repos).
+- Job pipeline is unchanged, plus a Date applied field and the weekly application routine from week 6.
+- Old data: tasks from the old plan, the old learning items and the old project list are dropped on first load. Jobs, solved problems, reflections, LearnHarness imports and tasks you added yourself from 19 Dec on are kept.
+
 ## Cleanup (service worker v7)
 - Deleted 4 files that were never loaded: `kinetic-motion.js`, `spatial-motion.js`, `glass-tokens.css`, `liquid-glass.css` (about 42 KB).
 - Removed about 50 unused CSS rules, a dead `#mobileMenu` listener, an unused `viewRoot`, an unused `state.hours` default and an unused `.liquid-glass-card` class.

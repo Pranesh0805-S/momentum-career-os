@@ -1,6 +1,6 @@
 # Momentum × LearnHarness Bridge
 
-Version: 1.1.0  
+Version: 1.2.0  
 Protocol: JSON schema v1  
 Mode: live local sync (new in 1.1) or manual file exchange
 
