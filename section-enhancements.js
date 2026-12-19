@@ -84,11 +84,10 @@
 
  // Roadmap: expandable weekly cards and a compact programme completion header.
  if(roadmap){
-  const summary=document.createElement('section');summary.className='roadmap-summary';summary.innerHTML='<div><strong>Programme progress</strong><small id="roadmapProgressText">Day 1 of 56 · 2%</small></div><div class="roadmap-progress-track"><i id="roadmapProgressBar"></i></div>';
+  const summary=document.createElement('section');summary.className='roadmap-summary';summary.innerHTML='<div><strong>Programme progress</strong><small id="roadmapProgressText">Day 1 of 58 · 2%</small></div><div class="roadmap-progress-track"><i id="roadmapProgressBar"></i></div>';
   roadmap.before(summary);
-  const day=Number(document.getElementById('dayCount')?.textContent||1),pct=Math.max(0,Math.min(100,day/56*100));
-  $('#roadmapProgressText').textContent='Day '+day+' of 56 · '+Math.round(pct)+'%';$('#roadmapProgressBar').style.width=pct+'%';
-  const roadmapCards=$$('.roadmap-card');roadmapCards.forEach((card,i)=>{card.classList.toggle('collapsed',i!==0);card.setAttribute('aria-expanded',i===0?'true':'false');card.tabIndex=0;card.addEventListener('click',e=>{if(e.target.closest('a,button,input,select'))return;const open=card.classList.toggle('collapsed')===false;card.setAttribute('aria-expanded',String(open))});card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click()}})});
+  const day=Number(document.getElementById('dayCount')?.textContent||1),pct=Math.max(0,Math.min(100,day/58*100));
+  $('#roadmapProgressText').textContent='Day '+day+' of 58 · '+Math.round(pct)+'%';$('#roadmapProgressBar').style.width=pct+'%';
  }
  // Job role tracks double as lightweight filters for the existing opportunity table.
  const roleTracks=$('.target-roles');

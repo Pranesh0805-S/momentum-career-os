@@ -16,7 +16,7 @@ export function activate(ctx) {
           </header>
           <section class="mb-card" id="mb-live">
             <div class="mb-card-head"><div><div class="mb-kicker">LIVE CONNECTION</div><h2>Connect Momentum</h2></div><span class="mb-pill" id="mb-live-status">Starting…</span></div>
-            <p class="mb-muted">Open Momentum → Learning tracker → <strong>Connect</strong> and type this code. After pairing, Momentum can sync with one click while LearnHarness is open on this computer.</p>
+            <p class="mb-muted">Open Momentum → Learn · LearnHarness → <strong>Connect</strong> and type this code. After pairing, Momentum can sync with one click while LearnHarness is open on this computer.</p>
             <div class="mb-code" id="mb-code" aria-live="polite">——— ———</div>
             <p class="mb-note" id="mb-live-note"></p>
             <div class="mb-actions"><button id="mb-new-code" class="mb-secondary">New code</button><button id="mb-revoke" class="mb-secondary">Disconnect all browsers</button></div>
@@ -44,8 +44,15 @@ export function activate(ctx) {
       const message = container.querySelector('#mb-message');
       let plan = null;
 
+      function nextSegment() {
+        const list = Array.isArray(plan?.segments) ? plan.segments : [];
+        return list.find((seg) => !seg.done) || null;
+      }
+
       function makePrompt() {
         if (!plan) return '';
+        const next = nextSegment();
+        if (next && next.prompt) return next.prompt;
         return [
           'Teach me the next learning task from my Momentum programme.',
           'Programme: ' + (plan.programme?.name || 'Momentum learning programme'),
@@ -53,7 +60,7 @@ export function activate(ctx) {
           'Focus:',
           ...(plan.focus || []).map((item) => '- ' + (item.title || 'Learning task') + ': ' + (item.description || '') + (item.done ? ' [already completed]' : '')),
           'Use a probe → plan → teach approach. Check my understanding and finish with a small practical exercise.'
-        ].join('\\n');
+        ].join('\n');
       }
 
       function renderPlan(value) {
@@ -83,13 +90,47 @@ export function activate(ctx) {
           li.textContent = 'No learning-specific tasks were scheduled for the exported date.';
           list.append(li);
         }
+        const segments = Array.isArray(value.segments) ? value.segments : [];
+        const segBox = document.createElement('div');
+        segBox.className = 'mb-segments';
+        if (value.programme?.theme) {
+          const theme = document.createElement('p');
+          theme.className = 'mb-muted';
+          theme.textContent = 'Week ' + (value.programme.week || '') + ': ' + value.programme.theme;
+          segBox.append(theme);
+        }
+        segments.forEach((seg) => {
+          const card = document.createElement('div');
+          card.className = 'mb-segment' + (seg.done ? ' mb-done' : '');
+          const head = document.createElement('strong');
+          head.textContent = (seg.done ? '✓ ' : '') + (seg.date || '') + ' · ' + seg.title + ' · ' + seg.minutes + ' min';
+          card.append(head);
+          const links = document.createElement('div');
+          links.className = 'mb-links';
+          (seg.resources || []).forEach((r) => {
+            const a = document.createElement('a');
+            a.href = r.url; a.target = '_blank'; a.rel = 'noreferrer noopener';
+            a.textContent = r.title;
+            links.append(a);
+          });
+          card.append(links);
+          const copy = document.createElement('button');
+          copy.className = 'mb-secondary';
+          copy.textContent = 'Copy teach prompt';
+          copy.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(seg.prompt || ''); message.textContent = 'Teach prompt copied. Start a Teach session and paste it into the composer.'; }
+            catch { message.textContent = 'Clipboard unavailable. Select the prompt text from the plan.'; }
+          }, { signal });
+          card.append(copy);
+          segBox.append(card);
+        });
         const summary = document.createElement('p');
         summary.className = 'mb-muted';
-        summary.textContent = learning.length + ' learning items · ' + topics.length + ' queued topics';
+        summary.textContent = segments.length + ' learning segments · ' + learning.length + ' learning items · ' + topics.length + ' queued topics';
         const promptPreview = document.createElement('pre');
         promptPreview.className = 'mb-prompt';
         promptPreview.textContent = makePrompt();
-        planContent.replaceChildren(title, list, summary, promptPreview);
+        planContent.replaceChildren(title, segBox, list, summary, promptPreview);
         copyButton.disabled = false;
       }
 
@@ -106,7 +147,7 @@ export function activate(ctx) {
           const imported = JSON.parse(await file.text());
           const result = await ctx.call('save-momentum-plan', imported);
           await refreshPlan();
-          message.textContent = 'Momentum plan imported: ' + result.focusItems + ' focus items, ' + result.learningItems + ' learning items.';
+          message.textContent = 'Momentum plan imported: ' + result.focusItems + ' focus items, ' + (result.segments || 0) + ' segments, ' + result.learningItems + ' learning items.';
         } catch (error) {
           message.textContent = error.message || 'Could not import that plan.';
         } finally { planFile.value = ''; }

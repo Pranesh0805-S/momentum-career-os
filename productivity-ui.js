@@ -11,8 +11,8 @@
   window.lucide?.setIcon?.($('#sidebarToggle'),collapsed?'panel-left-open':'panel-left-close');$('#sidebarToggle')?.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');icons();
  });
  if(localStorage.getItem('momentum-sidebar-collapsed')==='1'){sidebar?.classList.add('is-collapsed');$('#sidebarToggle i')?.setAttribute('data-lucide','panel-left-open')}
- const pageNames={overview:'Overview',planner:'Daily planner',roadmap:'8-week roadmap',learning:'Learning tracker',projects:'Projects & GitHub',leetcode:'DSA practice',jobs:'Job pipeline',review:'Weekly review',settings:'Settings & backup'};
- const pageDescriptions={overview:'Your progress, in one place.',planner:'Turn priorities into a realistic day.',roadmap:'A clear path, one week at a time.',learning:'Build knowledge through deliberate practice.',projects:'Ship useful work and show your progress.',leetcode:'Practice patterns. Track your consistency.',jobs:'Manage opportunities with intention.',review:'Reflect on outcomes and plan the next week.',settings:'Your workspace, your data.'};
+ const pageNames={overview:'Overview',planner:'Daily planner',roadmap:'8-week roadmap',learning:'Learn with LearnHarness',projects:'Portfolio projects',opensource:'Open source',interview:'Interview prep',leetcode:'Coding practice',jobs:'Job pipeline',review:'Weekly review',settings:'Settings & backup'};
+ const pageDescriptions={overview:'Your progress, in one place.',planner:'Turn priorities into a realistic day.',roadmap:'A clear path, one week at a time.',learning:'Study the links, then teach it back in LearnHarness.',projects:'Four flagship repos, each with a number.',opensource:'Three merged pull requests by week 8.',interview:'Aptitude, coding and technical questions.',leetcode:'Practice patterns. Track your consistency.',jobs:'Manage opportunities with intention.',review:'Reflect on outcomes and plan the next week.',settings:'Your workspace, your data.'};
  function syncNavigation(){
   const active=$('.view.active')?.id.replace('view-','')||'overview';
   $$('#sidebar [data-view]').forEach(b=>{const on=b.dataset.view===active;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -31,6 +31,8 @@
   ...Object.entries(pageNames).map(([id,label])=>({label,detail:'Go to page',icon:'panel-top',run:()=>document.querySelector('.nav-item[data-view="'+id+'"]')?.click()})),
   {label:'Add a task',detail:'Create a planner item',icon:'plus',run:()=>$('#quickAdd')?.click()},
   {label:'Log a problem',detail:'Add a DSA problem',icon:'braces',run:()=>{document.querySelector('.nav-item[data-view="leetcode"]')?.click();$('#addProblemBtn')?.click()}},
+  {label:'Log a pull request',detail:'Track your open-source work',icon:'git-pull-request',run:()=>{document.querySelector('.nav-item[data-view="opensource"]')?.click();$('#addPrBtn')?.click()}},
+  {label:'Log a missed question',detail:'Redo it in 3 days',icon:'messages-square',run:()=>{document.querySelector('.nav-item[data-view="interview"]')?.click();$('#addMissedBtn')?.click()}},
   {label:'Add an opportunity',detail:'Update your job pipeline',icon:'briefcase-business',run:()=>{document.querySelector('.nav-item[data-view="jobs"]')?.click();$('#addJobBtn')?.click()}}
  ];
  let selected=0,filtered=commands;
@@ -80,8 +82,8 @@
   const hour=new Date().getHours(),greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const greeting=document.getElementById('greetingLine');if(greeting)greeting.textContent=greet+', Pranesh';
   const label=document.getElementById('overviewDateLabel'),count=document.getElementById('dayCount'),ring=document.getElementById('dayRing'),progress=document.getElementById('programmeProgress');
-  const match=label?.textContent.match(/DAY\s+(\d+)/i),day=match?Math.max(1,Math.min(56,Number(match[1]))):1;
-  if(count)count.textContent=day;if(ring)ring.style.setProperty('--day-progress',(day/56*100)+'%');if(progress)progress.style.width=(day/56*100)+'%';
+  const match=label?.textContent.match(/DAY\s+(\d+)/i),day=match?Math.max(1,Math.min(58,Number(match[1]))):1;
+  if(count)count.textContent=day;if(ring)ring.style.setProperty('--day-progress',(day/58*100)+'%');if(progress)progress.style.width=(day/58*100)+'%';
  }
  refreshGreeting();
  const dateLabel=document.getElementById('overviewDateLabel');if(dateLabel)new MutationObserver(refreshGreeting).observe(dateLabel,{childList:true,characterData:true,subtree:true});

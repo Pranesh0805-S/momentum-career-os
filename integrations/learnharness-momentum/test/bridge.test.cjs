@@ -109,6 +109,18 @@ test('pairing with the right code returns a token that unlocks progress and plan
   assert.equal(saved.json.focusItems, 1);
   assert.equal((await request(port, { pathname: '/v1/plan', headers: auth })).json.plan.focus[0].title, 'a');
 
+  const withSegments = { ...plan, segments: [
+    { id: 's1', date: '2026-12-21', week: 1, title: 'Python for ML', minutes: 80, done: false, prompt: 'Teach me Python', questions: ['q1'], resources: [{ title: 'Doc', url: 'https://example.com/a', kind: 'doc' }, { title: 'Bad', url: 'javascript:alert(1)', kind: 'doc' }], extra: 'dropped' },
+    { title: 'no id is dropped' }
+  ] };
+  const savedSeg = await request(port, { method: 'PUT', pathname: '/v1/plan', headers: auth, body: withSegments });
+  assert.equal(savedSeg.status, 200);
+  assert.equal(savedSeg.json.segments, 1);
+  const storedSeg = (await request(port, { pathname: '/v1/plan', headers: auth })).json.plan.segments[0];
+  assert.equal(storedSeg.resources.length, 1, 'non-https links are dropped');
+  assert.equal(storedSeg.extra, undefined, 'unknown segment fields are dropped');
+  assert.equal(storedSeg.prompt, 'Teach me Python');
+
   const bad = await request(port, { method: 'PUT', pathname: '/v1/plan', headers: auth, body: { schema: 'nope' } });
   assert.equal(bad.status, 400);
 });

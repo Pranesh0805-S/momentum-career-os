@@ -17,3 +17,5 @@
 .mb-prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--background);border:1px solid var(--border);border-radius:10px;padding:12px;font:11px/1.7 ui-monospace,monospace;color:var(--foreground);max-height:220px;overflow:auto}
 .mb-code{font:700 34px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;margin:16px 0 6px;padding:14px 18px;border:1px dashed var(--border);border-radius:12px;text-align:center;user-select:all}
 .mb-secondary{background:transparent;border:1px solid var(--border)}
+
+.mb-segments{display:grid;gap:10px;margin:10px 0}.mb-segment{border:1px solid var(--border,#3a3a42);border-radius:10px;padding:10px 12px;display:grid;gap:8px}.mb-segment.mb-done{opacity:.6}.mb-links{display:flex;flex-direction:column;gap:4px;font-size:12px}.mb-links a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}

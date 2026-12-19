@@ -98,6 +98,34 @@ async function readPlan(ctx) {
   }
 }
 
+function httpsUrl(value) {
+  const raw = text(value, 500);
+  return /^https:\/\/[^\s]+$/.test(raw) ? raw : '';
+}
+
+// Learning segments (one per Learn block): whitelisted and size-limited, never trusted as-is.
+function cleanSegments(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 40).map((item) => {
+    const seg = item && typeof item === 'object' ? item : {};
+    return {
+      id: text(seg.id, 120),
+      date: text(seg.date, 20),
+      week: Number.isFinite(seg.week) ? seg.week : 0,
+      title: text(seg.title, 200),
+      minutes: Number.isFinite(seg.minutes) ? seg.minutes : 0,
+      done: seg.done === true,
+      resources: (Array.isArray(seg.resources) ? seg.resources : []).slice(0, 8).map((r) => ({
+        title: text(r && r.title, 200),
+        url: httpsUrl(r && r.url),
+        kind: text(r && r.kind, 20)
+      })).filter((r) => r.title && r.url),
+      prompt: text(seg.prompt, 6000),
+      questions: (Array.isArray(seg.questions) ? seg.questions : []).slice(0, 10).map((q) => text(q, 300)).filter(Boolean)
+    };
+  }).filter((seg) => seg.id && seg.title);
+}
+
 async function writePlan(ctx, input) {
   if (!input || input.schema !== 'momentum-learning-plan' || input.version !== 1) {
     throw new Error('Expected a Momentum learning plan export (schema v1).');
@@ -113,6 +141,7 @@ async function writePlan(ctx, input) {
     focus: input.focus.slice(0, 100),
     learning: input.learning.slice(0, 100),
     topics: input.topics.slice(0, 200),
+    segments: cleanSegments(input.segments),
     importedAt: new Date().toISOString()
   };
   await atomicWrite(planFile(ctx), plan);
@@ -121,6 +150,7 @@ async function writePlan(ctx, input) {
     focusItems: plan.focus.length,
     learningItems: plan.learning.length,
     topics: plan.topics.length,
+    segments: plan.segments.length,
     importedAt: plan.importedAt
   };
 }
