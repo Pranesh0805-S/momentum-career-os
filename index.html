@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0b0d" />
-  <meta name="description" content="A personal learning, project and career development workspace." />
-  <title>Momentum — Personal Career OS</title>
+  <meta name="theme-color" content="#0e1014" />
+  <meta name="description" content="A week-by-week AI/ML engineer course with free links, LearnHarness teaching prompts and a job tracker. No login." />
+  <title>AI/ML engineer roadmap · Momentum</title>
   <script>try{var t=localStorage.getItem('momentum-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <style>
@@ -14,234 +14,163 @@
     @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
     @font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
   </style>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="design-system.css" />
-  <link rel="stylesheet" href="page-refinements.css" />
-  <link rel="stylesheet" href="layout-fixes.css" />
+  <link rel="stylesheet" href="site.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Momentum — Personal Career OS" />
-  <meta property="og:description" content="A focused workspace for learning, building and moving your career forward." />
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="Momentum home">
-        <span class="brand-mark">m.</span>
-        <span><strong>momentum</strong><small>PERSONAL CAREER OS</small></span>
-      </a>
-      <div class="nav-group"><span class="nav-group-label">Plan</span>
-        <button class="nav-item active" data-view="overview" title="Overview" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
-        <button class="nav-item" data-view="planner" title="Daily planner"><i data-lucide="calendar-days"></i><span>Daily planner</span></button>
-        <button class="nav-item" data-view="roadmap" title="8-week roadmap"><i data-lucide="route"></i><span>8-week roadmap</span></button>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="logo" href="#/" aria-label="Momentum home"><span class="logo-mark">&gt;_</span> momentum</a>
+      <nav class="main-nav" aria-label="Main">
+        <a data-nav="home" href="#/">Course</a>
+        <a data-nav="learnharness" href="#/learnharness">LearnHarness</a>
+        <a data-nav="jobs" href="#/jobs">Job tracker</a>
+        <a data-nav="checkin" href="#/checkin">Check-in</a>
+      </nav>
+      <div class="tools">
+        <div class="size-ctl" role="group" aria-label="Text size"><button data-size="sm" aria-label="Smaller text">A−</button><button data-size="md" aria-label="Default text size">A</button><button data-size="lg" aria-label="Larger text">A+</button></div>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch between light and dark theme">◐</button>
       </div>
-      <div class="nav-group"><span class="nav-group-label">Grow</span>
-        <button class="nav-item" data-view="learning" title="Learn with LearnHarness"><i data-lucide="graduation-cap"></i><span>Learn · LearnHarness</span></button>
-        <button class="nav-item" data-view="leetcode" title="Coding practice"><i data-lucide="braces"></i><span>Coding practice</span></button>
-        <button class="nav-item" data-view="projects" title="Portfolio projects"><i data-lucide="folder-git-2"></i><span>Portfolio projects</span></button>
-        <button class="nav-item" data-view="opensource" title="Open source"><i data-lucide="git-pull-request"></i><span>Open source</span></button>
-        <button class="nav-item" data-view="interview" title="Interview prep"><i data-lucide="messages-square"></i><span>Interview prep</span></button>
-      </div>
-      <div class="nav-group"><span class="nav-group-label">Career</span>
-        <button class="nav-item" data-view="jobs" title="Job pipeline"><i data-lucide="briefcase-business"></i><span>Job pipeline</span></button>
-        <button class="nav-item" data-view="review" title="Weekly review"><i data-lucide="chart-no-axes-combined"></i><span>Weekly review</span></button>
-      </div>
-      <div class="sidebar-bottom">
-        <button class="local-status" type="button" title="Your progress is stored in this browser"><span class="privacy-dot"></span><span>Saved locally</span><small id="backupStatus">Last backup: never</small><i data-lucide="info"></i></button>
-        <button class="nav-item" data-view="settings" title="Settings & backup"><i data-lucide="settings-2"></i><span>Settings & backup</span></button>
-        <button class="profile-menu" id="profileMenu" aria-label="Open profile menu"><span class="avatar">PS</span><span class="profile-copy"><strong>Pranesh</strong><small>Personal workspace</small></span><i data-lucide="chevron-up-down"></i></button>
-      </div>
-    </aside>
+    </div>
+  </header>
 
-    <main class="main">
-      <header class="topbar">
-        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" title="Collapse sidebar"><i data-lucide="panel-left-close"></i></button>
-        <div class="top-title"><strong id="crumb">Overview</strong><span id="pageSubtitle">Your progress, in one place.</span></div>
-        <div class="top-actions"><button class="command-trigger" id="commandTrigger"><i data-lucide="search"></i><span>Search anything</span><kbd>Ctrl K</kbd></button><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i data-lucide="sun-moon"></i></button><span class="today-pill" id="todayLabel"></span><button class="icon-button" id="quickAdd" title="Add a task" aria-label="Add a task"><i data-lucide="plus"></i></button></div>
-      </header>
-
-      <section class="view active" id="view-overview">
-        <section class="command-hero">
-          <div class="command-copy"><div class="hero-overline"><span class="live-signal"></span> PERSONAL CAREER OS <span class="hero-divider">/</span> YOUR NORTH STAR</div>
-            <p class="greeting-line" id="greetingLine">Good evening, Pranesh</p><h1>Make today count</h1><p class="command-north-star">Become a job-ready AI engineer. Ship something every Sunday.</p>
-            <div class="programme-track"><div class="programme-track-meta"><span>AI/ML ENGINEER ROADMAP</span><strong id="weekChip"><span class="chip-dot"></span> WEEK 01 · FOUNDATION</strong></div><div class="programme-track-rail"><i id="programmeProgress"></i></div></div>
-          </div><div class="command-day"><span id="overviewDateLabel">DAY 01 · 19 DEC 2026</span><div class="day-ring" id="dayRing"><strong id="dayCount">1</strong><small>OF 58 DAYS</small></div></div>
-        </section>
-
-        <div class="stat-grid metric-strip">
-          <article class="stat-card" role="link" tabindex="0" data-goto="review"><div class="stat-top"><span>Weekly focus</span><i data-lucide="clock-3"></i></div><strong id="hoursStat">0h <small>/ 32h</small></strong><div class="progress-track"><i id="hoursBar" style="width:0%"></i></div><small class="muted">Completed task hours this week</small></article>
-          <article class="stat-card" role="link" tabindex="0" data-goto="planner"><div class="stat-top"><span>Tasks completed</span><i data-lucide="check-circle-2"></i></div><strong id="tasksStat">0 <small>/ 0</small></strong><div class="progress-track"><i id="tasksBar" style="width:0%"></i></div><small class="muted" id="tasksStatHint">Across your active plan</small></article>
-          <article class="stat-card" role="link" tabindex="0" data-goto="leetcode"><div class="stat-top"><span>DSA solved</span><i data-lucide="braces"></i></div><strong id="dsaStat">0 <small>problems</small></strong><div class="progress-track"><i id="dsaBar" style="width:0%"></i></div><small class="muted">Target: 3 a week</small></article>
-          <article class="stat-card" role="link" tabindex="0" data-goto="jobs"><div class="stat-top"><span>Applications</span><i data-lucide="send"></i></div><strong id="jobsStat">0 <small>submitted</small></strong><div class="progress-track"><i id="jobsBar" style="width:0%"></i></div><small class="muted">Start applying in week 6</small></article>
+  <main id="main" tabindex="-1">
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">The AI/ML engineer roadmap · 8 weeks</p>
+          <h1>Learn AI/ML. <em>Ship every Sunday.</em></h1>
+          <p class="lede">One theme a week, free lessons for every day, and a LearnHarness prompt that teaches each one back to you. No login, no account. Your progress stays in this browser.</p>
+          <div class="cta-row"><a class="btn primary big" id="heroCta" href="#/week/1">Start Week 1</a><a class="btn big" href="#/jobs">Open the job tracker</a><a class="btn big ghost" href="#path">See the 8 weeks</a></div>
         </div>
+        <figure class="code-win">
+          <div class="code-tabs"><span class="code-tab">this_week.py</span><span class="code-lang">Python</span></div>
+          <div class="code-body" id="heroCode"></div>
+          <div class="term-label">Terminal output</div>
+          <div class="term-body" id="heroOut"></div>
+          <figcaption id="heroCaption"></figcaption>
+        </figure>
+      </div>
 
-        <div class="content-grid execution-grid">
-          <section class="panel today-panel">
-            <div class="panel-heading"><div><span class="eyebrow">YOUR NEXT ACTIONS</span><h2>Today's plan</h2></div><button class="text-button" data-goto="planner">Open planner <i data-lucide="arrow-right"></i></button></div>
-            <div id="todayTasks" class="task-list"></div>
-          </section>
-          <aside class="focus-stack"><section class="panel focus-panel">
-            <div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Ship by Sunday</h2></div><span class="status-tag">IN FOCUS</span></div>
-            <div class="focus-project"><div class="project-symbol" id="focusSymbol">W1</div><div><strong id="focusName">Python and data</strong><small id="focusSub"></small></div></div>
-            <p class="focus-copy" id="focusCopy"></p>
-            <div class="focus-footer" id="focusFooter"></div>
-            <button class="secondary-button full" data-goto="roadmap">View the week <i data-lucide="arrow-right"></i></button>
-          </section><section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">KEEP IT REAL</span><h2>Daily check-in</h2></div></div><p class="muted checkin-copy">Record what actually happened. Partial progress counts; unfinished tasks can move forward.</p></section></aside>
+      <section class="wrap section" id="path">
+        <div class="section-head"><div><p class="eyebrow">The course</p><h2>Your learning path</h2></div><div class="progress-read"><strong id="pathCount">0 of 40 lessons complete</strong><div class="bar-track"><i id="pathBar"></i></div></div></div>
+        <div class="lesson-list" id="pathList"></div>
+      </section>
+
+      <section class="wrap section two-col">
+        <div class="card">
+          <div class="section-head tight"><div><p class="eyebrow">Today</p><h2 id="todayLabel">Today</h2></div><a class="btn" id="todayWeek" href="#/week/1">Open this week</a></div>
+          <div id="todayList"></div>
         </div>
-        <div class="bottom-grid overview-lower-grid">
-          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">THIS WEEK</span><h2>Activity rhythm</h2></div><button class="text-button" data-goto="roadmap">View roadmap <i data-lucide="arrow-right"></i></button></div><div class="week-rhythm" id="weekRhythm"></div></section>
-          <section class="panel quick-checkin"><div class="panel-heading"><div><span class="eyebrow">DAILY CHECK-IN</span><h2>Close the loop</h2></div></div><p class="muted checkin-copy">Capture what moved forward, what got in the way, and how much focus you invested.</p><button class="primary-button" data-goto="review">Save check-in <i data-lucide="arrow-right"></i></button></section>
+        <div class="card">
+          <p class="eyebrow">How the 8 weeks work</p><h2>Ground rules</h2>
+          <ul class="rules" id="groundRules"></ul>
+          <div class="blocks" aria-label="Weekday blocks"><div><b>80</b><small>min Learn</small></div><div><b>100</b><small>min Build</small></div><div><b>30</b><small>min Aptitude</small></div><div><b>30</b><small>min Interview</small></div></div>
         </div>
       </section>
 
-      <section class="view" id="view-planner">
-        <div class="page-heading compact"><div><div class="eyebrow" id="plannerDateLabel">DAILY PLAN</div><h1>Daily planner</h1><p class="subheading">A clear plan, with enough room to think and do the work.</p></div><button class="primary-button" id="addTaskBtn">Add task <kbd class="shortcut-hint">N</kbd></button></div>
-        <div class="planner-summary"><div><small>YOUR SELECTED DAY</small><strong id="selectedDateText">Today</strong><span id="selectedTaskSummary">Plan a focused day, one task at a time.</span></div><div class="summary-hours"><strong id="plannedTaskCount">0</strong><small>TASKS PLANNED</small></div></div><div class="date-toolbar"><button class="secondary-button" id="datePrev" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="secondary-button" id="dateToday">Today</button><input type="date" id="selectedDate" aria-label="Choose planner date"><button class="secondary-button" id="dateNext" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div>
-        <section class="panel programme-calendar" id="programmeCalendar" aria-label="Programme calendar"></section>
-        <div class="planner-layout"><div class="panel schedule-panel"><div class="panel-heading"><div><span class="eyebrow">FOCUS BLOCKS</span><h2>Schedule</h2></div><span class="muted">Learn 80 · Build 100 · Aptitude 30 · Interview 30. Finish each task on its day.</span></div><div id="scheduleList" class="schedule-list"></div></div><aside class="panel outcomes-panel" id="outcomesPanel"></aside></div>
+      <section class="wrap section">
+        <div class="section-head"><div><p class="eyebrow">What you ship</p><h2>Four flagship projects</h2></div></div>
+        <div class="grid-4" id="shipGrid"></div>
       </section>
 
-      <section class="view" id="view-roadmap">
-        <div class="page-heading compact"><div><div class="eyebrow">DEC 19, 2026 — FEB 14, 2027</div><h1>8-week roadmap</h1><p class="subheading">One theme and one shipped deliverable a week. If Sunday's deliverable is missing, repeat it before any new topic.</p></div></div>
-        <div class="panel rules-panel"><div class="panel-heading"><div><span class="eyebrow">GROUND RULES</span><h2>How the 8 weeks work</h2></div><span class="muted">32 hours a week</span></div>
-          <ul class="rule-list" id="groundRules"></ul>
-          <div class="block-strip" aria-label="Weekday blocks"><div><b>80</b><small>min · Learn</small></div><div><b>100</b><small>min · Build</small></div><div><b>30</b><small>min · Aptitude</small></div><div><b>30</b><small>min · Interview</small></div><div><b>6 h</b><small>Saturday · build and open source</small></div><div><b>6 h</b><small>Sunday · ship, mock, check-in</small></div></div>
-        </div>
-        <div class="roadmap-list" id="roadmapList"></div>
-        <div class="panel"><div class="panel-heading"><div><span class="eyebrow">IF YOU FALL BEHIND</span><h2>4-week compressed plan</h2></div><span class="muted">Switch if two weeks in a row fall short</span></div>
-          <div class="table-wrap"><table><thead><tr><th>Week</th><th>Merges</th><th>Learn</th><th>Ship by Sunday</th><th>Open source</th></tr></thead><tbody>
-          <tr><td>1</td><td>Weeks 1 and 2</td><td>Python, NumPy, Pandas, scikit-learn, metrics, cross-validation</td><td>Tabular model repo with a results table</td><td>One docs pull request</td></tr>
-          <tr><td>2</td><td>Weeks 3 and 4</td><td>PyTorch basics, backprop, attention, Hugging Face fine-tune</td><td>Small CNN plus a fine-tuned sentiment model</td><td>One bug-reproduction issue</td></tr>
-          <tr><td>3</td><td>Weeks 5 and 6</td><td>RAG with Qdrant and LlamaIndex, Ragas and LangSmith evals</td><td>rag-assistant v2 with before and after eval numbers</td><td>One pull request to LlamaIndex, Qdrant or Ragas</td></tr>
-          <tr><td>4</td><td>Weeks 7 and 8</td><td>LangGraph, MCP server, FastAPI, Docker; start applying</td><td>Envoy agent, dockerized, with a demo</td><td>Reply to every review comment</td></tr></tbody></table></div>
-          <p class="muted tiny">The 4-week plan cuts math depth, CNN and RNN detail, and fine-tuning depth. It aims for 1 merged pull request instead of 3. Keep the aptitude and interview blocks at 30 minutes each. This site does not generate the 4-week calendar: switch by merging weeks in pairs yourself.</p>
-        </div>
+      <section class="wrap section">
+        <a class="strip" href="#/jobs"><span><p class="eyebrow">Job tracker</p><strong>Start applying in week 6</strong><span id="jobTeaser"></span></span><span class="open">Open the tracker →</span></a>
       </section>
+    </section>
 
-      <section class="view" id="view-learning">
-        <div class="page-heading compact"><div><div class="eyebrow">LEARN IN SEGMENTS · TEACH IT BACK</div><h1>Learn with LearnHarness</h1><p class="subheading">Each Learn block is one 80-minute segment: free links to study, then a LearnHarness session that teaches it, quizzes you, and makes you explain it back.</p></div><button class="primary-button" id="addLearningBtn">Add learning item</button></div>
-        <section class="panel segment-panel"><div class="panel-heading"><div><span class="eyebrow" id="segmentLabel">TODAY'S LEARN SEGMENT</span><h2>Study, then teach it back</h2></div><span class="muted">Use the date arrows in the planner to change the day</span></div>
-          <ol class="segment-steps"><li>Open the links and study for about 40 minutes.</li><li>Copy the teach prompt and paste it into LearnHarness. It teaches in steps and checks you.</li><li>Teach the topic back in 90 seconds. Tick Done and commit your notes.</li></ol>
-          <div id="todaySegments" class="segment-grid"></div></section>
-        <section class="panel lh-bridge-panel">
-          <div class="panel-heading"><div><span class="eyebrow">CONNECTED LEARNING ENVIRONMENT</span><h2>LearnHarness bridge</h2><p class="muted">Sync sends this week's five segments, with links and teach prompts, to the Momentum Learning Bridge plugin. Your sessions and concepts come back here. Imports are additive.</p></div><span class="status-tag" id="lhSyncStatus">NOT CONNECTED</span></div>
-          <div class="lh-bridge-actions">
-            <button class="primary-button" id="exportLearningPlan">Export learning plan</button>
-            <button class="secondary-button" id="importLearnHarness">Import LearnHarness progress</button>
-            <input type="file" id="learnHarnessFile" accept="application/json,.json" hidden>
+    <!-- WEEK -->
+    <section class="view" id="view-week">
+      <div class="wrap">
+        <a class="back" href="#/">← All weeks</a>
+        <header class="page-head"><p class="eyebrow" id="weekEyebrow"></p><h1 id="weekTitle"></h1><p class="lede" id="weekShip"></p><div class="meta-row" id="weekMeta"></div></header>
+        <div class="week-nav"><a class="btn" id="weekPrev" href="#/week/1">← Previous week</a><a class="btn" id="weekNext" href="#/week/2">Next week →</a></div>
+        <div class="day-list" id="weekDays"></div>
+        <p class="muted tiny note">The weekly themes come from your roadmap document. The day-by-day split and the links were added when this site was built. Links marked ✓ were confirmed by a web search; the others are official pages, so check each one still opens.</p>
+      </div>
+    </section>
+
+    <!-- JOB TRACKER -->
+    <section class="view" id="view-jobs">
+      <div class="wrap">
+        <header class="page-head row"><div><p class="eyebrow">Targeted applications</p><h1>Job tracker</h1><p class="lede">Aim at AI Engineer, GenAI and LLM roles. Keep the original link and the next step current.</p></div><button class="btn primary big" id="addJobBtn">Add opportunity</button></header>
+        <div class="stats" id="jobStats"></div>
+        <div class="card flush">
+          <div class="toolbar"><input id="jobSearch" type="search" placeholder="Search role, company, city" aria-label="Search opportunities"><div class="seg" role="group" aria-label="View"><button data-job-view="table" class="active">Table</button><button data-job-view="board">Board</button></div></div>
+          <div class="table-wrap" id="jobTable"><table><thead><tr><th>Role / company</th><th>Location</th><th>Fit</th><th>Status</th><th>Next step</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="jobRows"></tbody></table></div>
+          <div class="board" id="jobBoard" hidden></div>
+        </div>
+        <section class="card" style="margin-top:20px">
+          <p class="eyebrow">From week 6 (Mon 25 Jan)</p><h2>Weekly application routine</h2>
+          <div class="two-col inner">
+            <div class="routine"><div><b>Mon–Fri</b><span>Apply to 5 roles: career pages, LinkedIn Jobs, Wellfound, Internshala, campus portal</span></div><div><b>Tue, Thu</b><span>Send 3 cold messages to AI startup engineers or founders</span></div><div><b>Saturday</b><span>Follow up on every application older than 7 days</span></div><div><b>Sunday</b><span>Update this tracker and list the interviews coming up</span></div></div>
+            <div><p class="eyebrow">Roles to search</p><p class="tags"><span class="tag">AI Engineer</span><span class="tag">GenAI Engineer</span><span class="tag">LLM Engineer</span><span class="tag">Applied AI Engineer</span><span class="tag">Junior ML Engineer</span><span class="tag">AI Intern</span><span class="tag">Software Engineer (AI)</span></p><p class="eyebrow">Cities</p><p class="tags"><span class="tag">Chennai</span><span class="tag">Coimbatore</span><span class="tag">Bengaluru</span><span class="tag">Remote</span></p><p class="eyebrow">Interview rounds</p><p class="tags"><span class="round"><b>1</b>Aptitude</span><span class="round"><b>2</b>Coding</span><span class="round"><b>3</b>Technical</span><span class="round"><b>4</b>Project deep-dive</span><span class="round"><b>5</b>HR</span></p></div>
           </div>
-          <div class="lh-metrics" id="learnHarnessMetrics"></div>
-          <div class="lh-imported-grid"><div><span class="eyebrow">RECENT SESSIONS</span><div id="learnHarnessSessions" class="lh-record-list"></div></div><div><span class="eyebrow">KNOWLEDGE GRAPH CONCEPTS</span><div id="learnHarnessConcepts" class="lh-record-list"></div></div></div>
-          <p class="muted tiny">LearnHarness graph concepts represent extracted propositions and reasoning chains, not a verified mastery score.</p>
+          <p class="muted tiny">Cold message in 4 lines: who you are, one project with a number, one specific thing you liked about their product, and a direct ask for a 15-minute chat or a referral. Track: company, role, date applied, link, status, next step.</p>
         </section>
-        <section class="panel"><div class="panel-heading"><div><span class="eyebrow">FREE RESOURCES · 8 WEEKS</span><h2>Curriculum</h2></div><span class="muted">▶ video · ◆ course · ≡ docs · ✎ practice · ✓ link confirmed when this plan was built</span></div>
-          <div id="curriculumList" class="cur-list"></div>
-          <p class="muted tiny">The weekly themes come from your roadmap document. The day-by-day split of topics and the links were added when this site was built: check that each link still opens before you rely on it.</p></section>
-        <section class="panel" id="customLearning" hidden><div class="panel-heading"><div><span class="eyebrow">YOUR OWN ITEMS</span><h2>Extra learning</h2></div></div><div class="learning-grid" id="learningGrid"></div></section>
-        <section class="panel topic-panel"><div class="panel-heading"><div><span class="eyebrow">THE FULL AI/ML MAP</span><h2>10 layers and how deep to go</h2></div><span class="muted">Master = build and explain · Working = use and answer questions · Concept = explain in two minutes</span></div><div id="topicQueue"></div></section>
-      </section>
+      </div>
+    </section>
 
-      <section class="view" id="view-projects">
-        <div class="page-heading compact"><div><div class="eyebrow">BUILD · MEASURE · SHIP</div><h1>Portfolio projects</h1><p class="subheading">Four flagship repos and six pinned repos. Every one shows a number.</p></div></div>
-        <div class="project-callout" role="note"><strong>Portfolio rule</strong><span>AI/ML repos only until you have an offer. A measured result is what interviewers remember.</span></div>
-        <div class="project-grid" id="projectGrid"></div>
-        <div class="bottom-grid"><section class="panel"><span class="eyebrow">PIN THESE SIX</span><h2>GitHub profile</h2><div class="pin-list" id="pinnedRepos"></div><p class="muted tiny">Also rewrite the profile README: who you are, the six pinned projects and your current learning focus.</p></section>
-        <section class="panel"><span class="eyebrow">EVERY README</span><h2>Five parts</h2><ol class="plain-list" id="readmeParts"></ol></section></div>
-        <section class="panel"><span class="eyebrow">SAME STRUCTURE IN EVERY REPO</span><h2>Repo layout</h2><pre class="code-block">project/
-├── README.md          # problem, architecture diagram, results table, how to run
-├── docker-compose.yml
-├── pyproject.toml
-├── src/
-│   └── app/
-├── notebooks/         # experiments, with outputs saved
-├── evals/             # golden dataset and eval script
-├── tests/
-└── .github/workflows/ci.yml</pre></section>
-      </section>
+    <!-- LEARNHARNESS -->
+    <section class="view" id="view-learnharness">
+      <div class="wrap">
+        <header class="page-head"><p class="eyebrow">Learn in segments · teach it back</p><h1>Learn with LearnHarness</h1><p class="lede">Every daily lesson is one 80-minute segment. Study the free links, then paste the lesson's prompt into LearnHarness. It teaches in steps, checks you, and makes you explain it back in 90 seconds.</p></header>
+        <ol class="steps"><li><b>Open the day's links</b>and study for about 40 minutes.</li><li><b>Copy the prompt</b>from the week page or from the list below, and paste it into a LearnHarness Teach session.</li><li><b>Teach it back</b>in 90 seconds, tick the lesson done and commit your notes.</li></ol>
+        <section class="card"><div class="section-head tight"><div><p class="eyebrow">Ready-made prompts</p><h2 id="lhWeekTitle">This week</h2></div></div><div class="seg-list" id="lhSegments"></div></section>
+        <section class="card" style="margin-top:20px">
+          <div class="section-head tight"><div><p class="eyebrow">Connected learning environment</p><h2>LearnHarness bridge</h2><p class="muted">Sync sends this week's five segments, with links and prompts, to the Momentum Learning Bridge plugin. Your sessions and concepts come back here. Imports are additive.</p></div><span class="pill" id="lhSyncStatus">NOT CONNECTED</span></div>
+          <div class="btn-row"><button class="btn primary" id="lhConnectBtn" type="button">Connect</button><button class="btn" id="lhDisconnect" type="button" hidden>Disconnect</button><button class="btn" id="exportLearningPlan" type="button">Export learning plan</button><button class="btn" id="importLearnHarness" type="button">Import progress file</button><input type="file" id="learnHarnessFile" accept="application/json,.json" hidden></div>
+          <div class="stats" id="learnHarnessMetrics"></div>
+          <div class="two-col inner"><div><p class="eyebrow">Recent sessions</p><div id="learnHarnessSessions"></div></div><div><p class="eyebrow">Knowledge graph concepts</p><div id="learnHarnessConcepts"></div></div></div>
+          <p class="muted tiny">Graph concepts are extracted propositions and reasoning chains, not a verified mastery score.</p>
+        </section>
+      </div>
+    </section>
 
-      <section class="view" id="view-leetcode">
-        <div class="page-heading compact"><div><div class="eyebrow">PYTHON · 3 PROBLEMS A WEEK</div><h1>Coding practice</h1><p class="subheading">One easy or medium problem, 30 minutes, three weekdays a week. Explain your approach before typing.</p></div><button class="primary-button" id="addProblemBtn">Log problem</button></div>
-        <div class="dsa-tabs" role="tablist" aria-label="DSA sections"><button class="dsa-tab is-active" role="tab" aria-selected="true" data-dsa-tab="practice">Practice</button><button class="dsa-tab" role="tab" aria-selected="false" data-dsa-tab="study">Study lessons</button></div>
-        <div data-dsa-pane="practice">
-        <div class="dsa-overview"><div><small>PROBLEMS SOLVED</small><strong id="dsaCountLarge">0</strong><span>Target: 24 over eight weeks</span></div><div class="dsa-progress"><div class="progress-track"><i id="dsaLargeBar"></i></div><small id="dsaPercent">0% of target</small></div><div class="dsa-language">Python <small>ONLY LANGUAGE</small></div></div>
-        <div class="panel"><div class="panel-heading"><h2>Problem log</h2><span class="muted">Built-in problem library · add your own · mark Revisit to practise again</span></div><div class="table-wrap"><table><thead><tr><th>Problem</th><th>Topic</th><th>Difficulty</th><th>Status</th><th>Last practised</th><th>Link</th><th>Actions</th></tr></thead><tbody id="problemRows"></tbody></table></div></div>
-        <div class="panel concept-panel"><span class="eyebrow">CODING ROUND</span><h2>3 problems a week, in Python</h2><p>Arrays, strings and hash maps first, then two pointers and binary search. Keep it to 30 minutes, and talk through your approach before typing. The planner picks the problems for you on Monday, Wednesday and Friday.</p><a href="https://leetcode.com/problemset/" target="_blank" rel="noreferrer">Open LeetCode <i data-lucide="external-link"></i></a> <button class="text-button" type="button" data-study-url="https://byte-sized-algorithms.vercel.app/#/big-o/1">Study the Big-O lesson first</button></div>
-      
-        </div>
-        <div data-dsa-pane="study" hidden>
-          <section class="panel study-panel">
-            <div class="panel-heading"><div><span class="eyebrow">STEP-BY-STEP LESSONS</span><h2>Algo Lab</h2></div><a class="secondary-button" id="algoOpen" href="https://byte-sized-algorithms.vercel.app/#/big-o/1" target="_blank" rel="noreferrer">Open in new tab <i data-lucide="external-link"></i></a></div>
-            <p class="muted">Short visual DSA lessons from byte-sized-algorithms.vercel.app, opened here so you can learn an idea and then switch to Practice.</p>
-            <div class="study-controls"><button class="secondary-button" type="button" data-study-url="https://byte-sized-algorithms.vercel.app/#/big-o/1">Big-O · lesson 1</button><input id="algoLink" placeholder="Paste another lesson link from the site" aria-label="Algo Lab lesson link"><button class="secondary-button" type="button" id="algoGo">Go</button></div>
-            <iframe id="algoFrame" class="study-frame" title="Algo Lab DSA lessons" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
-            <p class="muted tiny">If the lesson area stays blank, the site does not allow being shown inside other pages. Use “Open in new tab” instead.</p>
-          </section>
-        </div>
-      </section>
-
-      <section class="view" id="view-jobs">
-        <div class="page-heading compact"><div><div class="eyebrow">TARGETED APPLICATIONS</div><h1>Job pipeline</h1><p class="subheading">Aim at AI Engineer, GenAI and LLM roles. Keep the original link and the next step current.</p></div><button class="primary-button" id="addJobBtn">Add opportunity</button></div>
-        <div class="job-stats" id="jobStats"></div>
-        <div class="panel"><div class="panel-heading"><h2>Applications & opportunities</h2><span class="muted">Keep the original job link and status current.</span></div><div class="table-wrap"><table><thead><tr><th>Role / company</th><th>Location</th><th>Fit</th><th>Status</th><th>Next action</th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
-        <section class="panel routine-panel"><div class="panel-heading"><div><span class="eyebrow">FROM WEEK 6 (MON 25 JAN)</span><h2>Weekly application routine</h2></div><span class="muted">Track: company, role, date applied, link, status, next step</span></div>
-          <div class="routine-grid"><div class="routine-list"><div><b>Mon–Fri</b><span>Apply to 5 roles: career pages, LinkedIn Jobs, Wellfound, Internshala, campus portal</span></div><div><b>Tue and Thu</b><span>Send 3 cold messages to AI startup engineers or founders</span></div><div><b>Saturday</b><span>Follow up on every application older than 7 days</span></div><div><b>Sunday</b><span>Update this tracker and list the interviews coming up</span></div></div>
-          <div><span class="eyebrow">ROLES TO SEARCH</span><p class="chip-row" id="jobRoles"></p><span class="eyebrow">CITIES</span><p class="chip-row"><span class="task-tag">Chennai</span><span class="task-tag">Coimbatore</span><span class="task-tag">Bengaluru</span><span class="task-tag">Remote</span></p><span class="eyebrow">INTERVIEW ROUNDS</span><p class="round-row" id="jobRounds"></p></div></div>
-          <p class="muted tiny">Cold message in 4 lines: who you are, one project with a number, one specific thing you liked about their product, and a direct ask for a 15-minute chat or a referral.</p></section>
-        <div class="target-roles"><span class="eyebrow">ROLE TRACKS</span><div><strong>Software & backend</strong><small>Software Developer · Backend · Full-stack</small></div><div><strong>AI & data</strong><small>AI Engineer · GenAI / LLM Engineer · Applied AI · ML Engineer (junior) · AI Intern</small></div><div><strong>Quality engineering</strong><small>Software Testing · QA Engineer</small></div></div>
-      </section>
-
-      <section class="view" id="view-review">
-        <div class="page-heading compact"><div><div class="eyebrow">REFLECT · ADJUST · CONTINUE</div><h1>Weekly review</h1><p class="subheading">Review evidence, not intentions. The Sunday gate asks one question: did it ship?</p></div></div>
-        <section class="panel checkin-panel"><div class="panel-heading"><div><span class="eyebrow">EVERY SUNDAY NIGHT</span><h2>Weekly check-in</h2></div><select id="ciWeek" aria-label="Week"></select></div>
+    <!-- CHECK-IN -->
+    <section class="view" id="view-checkin">
+      <div class="wrap narrow">
+        <header class="page-head"><p class="eyebrow">Every Sunday night</p><h1>Weekly check-in</h1><p class="lede">Review evidence, not intentions. The Sunday gate asks one question: did it ship?</p></header>
+        <section class="card">
+          <div class="field"><label for="ciWeek">Week</label><select id="ciWeek"></select></div>
           <p class="muted" id="ciHint"></p>
-          <div class="checkin-grid"><div class="field"><label for="ciHours">Hours studied (target 32)</label><input id="ciHours" type="number" min="0" max="80" step="0.5"></div><div class="field"><label for="ciShipped">Deliverable shipped? (link or "no")</label><input id="ciShipped" maxlength="200"></div><div class="field"><label for="ciCommits">Commits this week</label><input id="ciCommits" type="number" min="0" step="1"></div><div class="field"><label for="ciOss">Open-source action (link, status)</label><input id="ciOss" maxlength="200"></div><div class="field"><label for="ciApt">Aptitude mock score (/30)</label><input id="ciApt" type="number" min="0" max="30" step="1"></div><div class="field"><label for="ciMissed">Interview questions I missed</label><input id="ciMissed" maxlength="300"></div><div class="field wide"><label for="ciBlocker">Biggest blocker</label><input id="ciBlocker" maxlength="300"></div></div>
-          <div class="lh-bridge-actions"><button class="primary-button" id="saveCheckin">Save check-in</button><button class="secondary-button" id="copyCheckin">Copy as text</button></div>
-          <p class="muted tiny">If the deliverable is missing, repeat it before any new topic. If two weeks in a row fall short, switch to the 4-week plan.</p>
-          <div class="panel-heading"><h2>Past weeks</h2></div><div id="checkinHistory"></div></section>
-        <div class="review-grid"><div class="panel"><span class="eyebrow">WEEKLY SCORECARD</span><h2>What moved forward?</h2><div id="reviewMetrics"></div></div><div class="panel"><span class="eyebrow">DAILY CHECK-IN</span><h2>Record your day</h2><label for="reflection">What did you complete, partially complete, or learn?</label><textarea id="reflection" rows="6" placeholder="Be specific. Include links, problem names, lesson numbers or blockers."></textarea><label for="hoursInput">Focused hours today</label><input id="hoursInput" type="number" min="0" max="16" step="0.25" placeholder="e.g. 6.5"><label for="reviewMood">How did today feel?</label><select id="reviewMood"><option value="">Choose a mood</option><option>Focused</option><option>Steady</option><option>Distracted</option><option>Low energy</option></select><label for="reviewWins">Wins and blockers</label><textarea id="reviewWins" rows="3" placeholder="What went well? What slowed you down?"></textarea><button class="primary-button full" id="saveReflection">Save check-in</button><p class="muted tiny" id="savedNote"></p></div></div>
-        <div class="panel review-history"><div class="panel-heading"><h2>Recent check-ins</h2></div><div id="reflectionHistory"></div></div>
-      </section>
+          <div class="form-grid">
+            <div class="field"><label for="ciHours">Hours studied (target 32)</label><input id="ciHours" type="number" min="0" max="80" step="0.5"></div>
+            <div class="field"><label for="ciShipped">Deliverable shipped? (link or "no")</label><input id="ciShipped" maxlength="200"></div>
+            <div class="field"><label for="ciCommits">Commits this week</label><input id="ciCommits" type="number" min="0" step="1"></div>
+            <div class="field"><label for="ciOss">Open-source action (link, status)</label><input id="ciOss" maxlength="200"></div>
+            <div class="field"><label for="ciApt">Aptitude mock score (/30)</label><input id="ciApt" type="number" min="0" max="30" step="1"></div>
+            <div class="field"><label for="ciMissed">Interview questions I missed</label><input id="ciMissed" maxlength="300"></div>
+            <div class="field wide"><label for="ciBlocker">Biggest blocker</label><input id="ciBlocker" maxlength="300"></div>
+          </div>
+          <div class="btn-row"><button class="btn primary" id="saveCheckin">Save check-in</button><button class="btn" id="copyCheckin">Copy as text</button></div>
+          <p class="muted tiny">If the deliverable is missing, repeat it before any new topic. If two weeks in a row fall short, switch to the 4-week plan: merge weeks in pairs (1+2, 3+4, 5+6, 7+8), keep the aptitude and interview blocks at 30 minutes, and aim for 1 merged pull request.</p>
+        </section>
+        <h2 class="mt">Past weeks</h2>
+        <div id="checkinHistory"></div>
+      </div>
+    </section>
 
-      <section class="view" id="view-opensource">
-        <div class="page-heading compact"><div><div class="eyebrow">GOAL: 3 MERGED PULL REQUESTS BY WEEK 8</div><h1>Open source</h1><p class="subheading">Real fixes in AI/ML repos. Merges are never guaranteed, so every pull request must fix a real problem.</p></div><button class="primary-button" id="addPrBtn">Log a PR or issue</button></div>
-        <div class="stat-grid metric-strip"><article class="stat-card"><div class="stat-top"><span>Merged pull requests</span></div><div id="prStat"></div><div class="progress-track"><i id="prBar" style="width:0%"></i></div></article></div>
-        <div class="panel"><div class="panel-heading"><h2>Your pull requests and issues</h2></div><div class="table-wrap"><table><thead><tr><th>Repo / title</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody id="prRows"></tbody></table></div></div>
-        <div class="panel"><span class="eyebrow">THE LADDER</span><h2>Docs, then issues, then code</h2><div class="ladder" id="ossLadder"></div></div>
-        <div class="bottom-grid"><section class="panel"><span class="eyebrow">TARGET REPOS</span><h2>Where to contribute</h2><div class="table-wrap"><table><tbody id="ossRepos"></tbody></table></div><a class="secondary-button" id="ossSearch" target="_blank" rel="noreferrer">Search good first issues ↗</a></section>
-        <section class="panel"><span class="eyebrow">RULES THAT GET PRS MERGED</span><h2>Before you open one</h2><ul class="plain-list" id="ossRules"></ul></section></div>
-        <section class="panel"><span class="eyebrow">THE FLOW, IN THE TERMINAL</span><h2>Fork, branch, push, open</h2><pre class="code-block" id="ossFlow"></pre><p class="muted tiny">Learn the flow on a practice repo first: <a class="table-link" target="_blank" rel="noreferrer" href="https://github.com/firstcontributions/first-contributions">first-contributions ↗</a> and <a class="table-link" target="_blank" rel="noreferrer" href="https://opensource.guide/how-to-contribute/">Open Source Guides ↗</a>. Commits in a fork do not count on your graph until they reach the original repo.</p></section>
-      </section>
+    <!-- DATA -->
+    <section class="view" id="view-data">
+      <div class="wrap narrow">
+        <header class="page-head"><p class="eyebrow">Your data, your control</p><h1>Backup and reset</h1><p class="lede">There is no account. Progress lives in this browser, so export a backup before you switch devices.</p></header>
+        <section class="card"><p class="muted" id="backupReminder"></p><div class="btn-row"><button class="btn primary" id="exportData">Export backup</button><label class="btn file-btn">Import backup<input type="file" id="importData" accept="application/json" hidden></label></div></section>
+        <section class="card danger-zone"><h2>Reset local data</h2><p class="muted">Removes your progress, jobs and check-ins from this browser and rebuilds the plan from scratch.</p><button class="btn danger" id="resetData">Reset progress</button></section>
+      </div>
+    </section>
+  </main>
 
-      <section class="view" id="view-interview">
-        <div class="page-heading compact"><div><div class="eyebrow">APTITUDE · CODING · TECHNICAL · PROJECT · HR</div><h1>Interview prep</h1><p class="subheading">30 minutes of aptitude and 30 minutes of technical questions every weekday. Answer each question aloud in 90 seconds.</p></div><button class="primary-button" id="addMissedBtn">Log a missed question</button></div>
-        <div class="panel"><span class="eyebrow">PLACEMENT ROUNDS, IN ORDER</span><h2>What you are preparing for</h2><p class="round-row" id="interviewRounds"></p></div>
-        <div class="panel"><div class="panel-heading"><div><span class="eyebrow">REDO AFTER 3 DAYS</span><h2>Missed-question log</h2></div></div><div id="missedList" class="lh-record-list"></div></div>
-        <div class="bottom-grid"><section class="panel"><span class="eyebrow">AI/ML QUESTION BANK</span><h2>Questions you must answer</h2><div id="interviewBank"></div><p class="muted tiny">Know the attention formula from memory: softmax(QKᵀ/√d_k)V.</p></section>
-        <section class="panel"><span class="eyebrow">FROM WEEK 5</span><h2>System design, twice a week</h2><ul class="plain-list" id="interviewDesign"></ul><p class="muted tiny">For each of your own projects prepare: why this design, what failed, what the numbers were, what you would change.</p></section></div>
-        <div class="panel"><div class="panel-heading"><div><span class="eyebrow">30 MINUTES A DAY</span><h2>Aptitude schedule</h2></div><span class="muted">Sunday: 30 questions in 30 minutes</span></div><div class="table-wrap"><table><thead><tr><th>Weeks</th><th>Topic by weekday</th></tr></thead><tbody id="interviewApt"></tbody></table></div><div id="aptLinks"></div><h3>Sunday mock scores</h3><div class="lh-metrics" id="aptScores"></div></div>
-      </section>
+  <footer class="site-footer"><div class="wrap foot"><a class="logo" href="#/"><span class="logo-mark">&gt;_</span> momentum</a><span class="muted">No login. Data stays in this browser.</span><nav aria-label="Footer"><a href="#/data">Backup and reset</a><a href="https://github.com/Pranesh0805-S/momentum-career-os" target="_blank" rel="noreferrer">Source ↗</a></nav></div></footer>
 
-      <section class="view" id="view-settings">
-        <div class="page-heading compact"><div><div class="eyebrow">YOUR DATA · YOUR CONTROL</div><h1>Settings & backup</h1><p class="subheading">Momentum stores your progress locally in this browser. Back it up when you switch devices.</p></div></div>
-        <div class="settings-grid"><div class="panel"><span class="eyebrow">DATA MANAGEMENT</span><h2>Backup & restore</h2><p class="muted" id="backupReminder">Last export: never. Export a backup before switching devices.</p><p class="muted">Export a JSON backup to keep your progress safe. Import it on another device to continue there.</p><button class="primary-button full" id="exportData">Export backup</button><button class="secondary-button full" id="loadDemoData">Load sample workspace</button><label class="file-button"><i data-lucide="upload"></i> Import backup<input type="file" id="importData" accept="application/json"></label><p class="tiny muted">No account or server sync is configured in this version.</p></div><div class="panel"><span class="eyebrow">PROGRAMME SETTINGS</span><h2>Your working rhythm</h2><div class="setting-row"><span>Programme start</span><strong>19 Dec 2026</strong></div><div class="setting-row"><span>Weekly target</span><strong>32 hours</strong></div><div class="setting-row"><span>Weekdays</span><strong>Learn 80 · Build 100 · Aptitude 30 · Interview 30</strong></div><div class="setting-row"><span>Coding language</span><strong>Python</strong></div><div class="setting-row"><span>Sunday gate</span><strong>Ship + check-in</strong></div></div></div>
-        <div class="panel danger-panel"><h2>Reset local data</h2><p class="muted" id="resetWarning">This removes the saved progress from this browser. Export a backup first.</p><button class="danger-button" id="resetData">Reset progress</button></div>
-      </section>
-      <footer class="footer"><span>Momentum <b>·</b> Personal Career OS</span><span>Progress over noise.</span></footer>
-    </main>
-  </div>
-  <nav class="mobile-tabs" aria-label="Quick navigation"><button data-view="overview" class="active" aria-label="Overview"><i data-lucide="house"></i><span>Home</span></button><button data-view="planner" aria-label="Planner"><i data-lucide="calendar-days"></i><span>Plan</span></button><button data-view="learning" aria-label="Learning"><i data-lucide="graduation-cap"></i><span>Learn</span></button><button data-view="jobs" aria-label="Jobs"><i data-lucide="briefcase-business"></i><span>Career</span></button><button id="mobileMore" aria-label="More pages"><i data-lucide="ellipsis"></i><span>More</span></button></nav><div class="more-sheet" id="moreSheet"><button data-view="roadmap">8-week roadmap</button><button data-view="projects">Portfolio projects</button><button data-view="opensource">Open source</button><button data-view="interview">Interview prep</button><button data-view="leetcode">Coding practice</button><button data-view="review">Weekly review</button><button data-view="settings">Settings & backup</button></div>
-  <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close navigation"></button>
-
-  <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><div><span class="eyebrow">QUICK ENTRY</span><h2 id="dialogTitle">Add item</h2></div><button class="close-dialog" value="cancel" aria-label="Close"><i data-lucide="x"></i></button></div><div id="dialogFields"></div><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="dialogSave" value="default">Save item</button></div></form></dialog>
-  <div class="toast" id="toast" role="status"></div><section class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-label="Command palette"><div class="palette-panel"><div class="palette-search"><i data-lucide="search"></i><input id="paletteInput" placeholder="Jump to a page or run an action…" autocomplete="off"><kbd>ESC</kbd></div><div class="palette-results" id="paletteResults"></div><div class="palette-footer"><span>Arrow keys to navigate</span><span>Enter to select</span><span>Esc Close</span></div></div></section>
-  <script src="icons.js" defer></script>
+  <dialog id="itemDialog"><form method="dialog" id="itemForm"><div class="dialog-head"><h2 id="dialogTitle">Add item</h2><button class="close" value="cancel" aria-label="Close">✕</button></div><div id="dialogFields" class="dialog-fields"></div><div class="dialog-actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="dialogSave" value="default">Save</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
   <script src="curriculum.js" defer></script>
-  <script src="dsa-library.js" defer></script>
   <script src="app.js" defer></script>
-  <script src="productivity-ui.js" defer></script>
-  <script src="section-enhancements.js" defer></script>
   <script src="bridge.js" defer></script>
-  <script src="dsa-study.js" defer></script>
+  <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

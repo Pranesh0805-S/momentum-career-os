@@ -66,11 +66,11 @@
  function dialog(){
   let d=document.getElementById('bridgeDialog');if(d)return d;
   d=document.createElement('dialog');d.id='bridgeDialog';
-  d.innerHTML='<form method="dialog"><div class="dialog-head"><div><span class="eyebrow">LEARNHARNESS</span><h2>Connect the plugin</h2></div><button class="close-dialog" value="cancel" aria-label="Close">✕</button></div>'+
+  d.innerHTML='<form method="dialog"><div class="dialog-head"><div><span class="eyebrow">LEARNHARNESS</span><h2>Connect the plugin</h2></div><button class="close" value="cancel" aria-label="Close">✕</button></div>'+
    '<ol class="bridge-steps"><li>Open <strong>LearnHarness</strong> and click <strong>Momentum</strong> in its sidebar.</li><li>Type the 6-digit code shown under “Connect Momentum”.</li></ol>'+
    '<div class="field"><label for="bridgeCode">Pairing code</label><input id="bridgeCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"></div>'+
    '<p class="muted tiny" id="bridgeMsg" role="status">Everything stays on this computer. Your browser may ask to allow access to devices on your local network — choose Allow.</p>'+
-   '<div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="bridgePair" value="default">Connect</button></div></form>';
+   '<div class="dialog-actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="bridgePair" value="default">Connect</button></div></form>';
   document.body.append(d);
   const input=d.querySelector('#bridgeCode'),msg=d.querySelector('#bridgeMsg'),go=d.querySelector('#bridgePair');
   input.addEventListener('input',()=>{const v=input.value.replace(/\D/g,'').slice(0,6);input.value=v.length>3?v.slice(0,3)+' '+v.slice(3):v});
@@ -81,7 +81,7 @@
    busy=true;go.disabled=true;msg.textContent='Looking for LearnHarness…';
    try{
     const port=await findPort();
-    if(!port){msg.textContent='Could not reach the plugin. Make sure LearnHarness is open, Momentum Learning Bridge v1.1 is enabled, and you restarted LearnHarness after updating it.';return}
+    if(!port){msg.textContent='Could not reach the plugin. Make sure LearnHarness is open, Momentum Learning Bridge v1.2 is enabled, and you restarted LearnHarness after updating it.';return}
     const res=await api(port,'/v1/pair',{method:'POST',body:{code}});
     cfg={port,token:res.token,pairedAt:new Date().toISOString()};persist();online=true;d.close();input.value='';
     say('Connected to LearnHarness.');paint();await sync();
@@ -102,7 +102,7 @@
   const btn=$('#lhConnectBtn');if(!btn)return;
   btn.addEventListener('click',()=>{if(!cfg){const d=dialog();d.showModal();d.querySelector('#bridgeCode').focus()}else sync()});
   const pop=$('.learning-actions-popover');
-  if(pop&&!$('#lhDisconnect')){const b=document.createElement('button');b.id='lhDisconnect';b.type='button';b.className='secondary-button';b.textContent='Disconnect LearnHarness';b.hidden=!cfg;b.addEventListener('click',disconnect);pop.prepend(b)}
+  if(pop&&!$('#lhDisconnect')){const b=document.createElement('button');b.id='lhDisconnect';b.type='button';b.className='btn';b.textContent='Disconnect LearnHarness';b.hidden=!cfg;b.addEventListener('click',disconnect);pop.prepend(b)}
   paint();
   if(cfg){setTimeout(()=>sync({silent:true}),1200)}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&Date.now()-lastAttempt>MIN_GAP)sync({silent:true})});
