@@ -2,7 +2,7 @@
    - Versioned cache: bump VERSION on every deploy that changes shell files so users never get stuck on old CSS/JS.
    - Navigations and shell assets use stale-while-revalidate (instant load, silently refreshed in the background).
    - Old caches are purged on activate and open tabs are claimed. */
-const VERSION='v9';
+const VERSION='v10';
 const CACHE = 'momentum-shell-' + VERSION;
 const CORE = [
   './', './index.html', './site.css', './curriculum.js', './app.js', './bridge.js',
@@ -28,15 +28,15 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  const isFont = new URL(request.url).pathname.startsWith('/fonts/');
   event.respondWith(
-    caches.open(CACHE).then(cache =>
-      cache.match(request, { ignoreSearch: true }).then(hit => {
-        const refresh = fetch(request).then(response => {
-          if (response && response.ok) cache.put(request, response.clone());
-          return response;
-        }).catch(() => hit || cache.match('./index.html'));
-        return hit || refresh;
-      })
-    )
+    caches.open(CACHE).then(cache => {
+      if (isFont) {
+        return cache.match(request).then(hit => hit || fetch(request).then(res => { if (res.ok) cache.put(request, res.clone()); return res; }));
+      }
+      // Network first so a deploy shows up on the next load; the cache only answers when offline.
+      return fetch(request).then(res => { if (res && res.ok) cache.put(request, res.clone()); return res; })
+        .catch(() => cache.match(request, { ignoreSearch: true }).then(hit => hit || cache.match('./index.html')));
+    })
   );
 });

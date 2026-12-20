@@ -1,5 +1,15 @@
 # Momentum redesign changelog
 
+## Hardening and polish (service worker v10)
+- Data safety: a banner asks for a backup when none exists or the last one is 7+ days old; imports are validated (size, shape, safe links) and job fields are cleaned on load.
+- DSA lane restored in a light form: the 3 weekly coding problems stay, plus a 45-minute timed DSA mock round every second Saturday (taken from that day's Build block, so weekly hours do not change).
+- Job tracker: follow-up date (auto-set 7 days after you mark a job Applied), contact, resume version, "follow-ups due" count, CSV export and import.
+- New Skills page: Claude Academy courses and an n8n path with progress ticks, plus a "side lane" box on the weeks where they apply. Optional n8n webhook for check-ins (Backup page).
+- Service worker is now network-first, so a deploy shows on the next load; a banner offers a reload when a new service worker takes over. Counter now reads "daily lessons".
+- Fixed: the text-size selector also matched the `<html data-size>` element (set a wrong aria attribute); low-contrast code-window labels.
+- Added: Playwright smoke test with axe checks and a GitHub Actions workflow, a weekly link checker that opens an issue for dead links, a `<noscript>` message.
+- Not done: splitting `app.js` into modules, optional cross-device sync, a proof-of-work page.
+
 ## Course-site redesign (service worker v9)
 - New look modelled on a course site: hero with a live code window, a learning path of 8 weeks with an "x of 40 lessons complete" counter, one page per week, text-size control.
 - No sign-in and no user list; everything is local to the browser.

@@ -3,11 +3,11 @@
 const START = '2026-12-19';
 const WEEK_TARGET = 32;
 const WEEK1 = '2026-12-21';
-const PLAN_VERSION = 5;
+const PLAN_VERSION = 6;
 const defaults = {
  tasks:[],jobs:[],reflections:[],learning:[],
  topics:LAYERS.map(l=>[l[0].replace(/^\d+ · /,''),l[2]]),
- prs:[],missed:[],checkins:[],
+ prs:[],missed:[],checkins:[],track:{academy:{},n8n:{}},
  learnHarness:{lastSyncAt:null,sessions:[],concepts:[],chains:[],sourceVersion:1,planImportedAt:null,plan:null}
 };
 const todayISO = () => {const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -78,9 +78,10 @@ function buildProgrammePlan(){
     add('Interview: 5 questions aloud','Answer each in 90 seconds, then check it. Log misses in interview-bank.md and redo them in 3 days.','Interview',30,'',{week:w.n,questions:day.q});
     if(jobs){add('Career: apply to 5 roles','Career pages, LinkedIn Jobs, Wellfound, Internshala, campus portal. Log each one in the job tracker.','Career',45,'',{week:w.n});if(d===1||d===3)add('Career: send 3 cold messages','Who you are, one project with a number, one thing you liked about their product, and a 15-minute ask.','Career',30,'',{week:w.n})}
    } else if(d===5){
-    add('Build the week '+w.n+' deliverable','Ship by Sunday: '+plain(w.ship),'Projects',240,'',{week:w.n});
+    add('Build the week '+w.n+' deliverable','Ship by Sunday: '+plain(w.ship),'Projects',w.n%2===0?195:240,'',{week:w.n});
     add('Open source: '+w.oss,'Read CONTRIBUTING.md first. Comment on the issue before you start.','Open source',120,OSS_SEARCH,{week:w.n});
     if(jobs)add('Career: follow up on applications older than 7 days','Short, polite follow-up with the link to your best project.','Career',30,'',{week:w.n});
+    if(w.n%2===0)add('DSA mock round: 2 problems in 45 minutes','Timed, in Python, no hints. Say your approach and complexity aloud before you code. Pick two unsolved problems from the topics you practised this fortnight. Taken from the Saturday Build block.','Coding',45,'https://leetcode.com/problemset/',{week:w.n});
    } else {
     add('Finish the week '+w.n+' deliverable','Sunday gate: '+plain(w.ship),'Projects',165,'',{week:w.n});
     add('README and push','Five parts: the problem, an architecture picture, a results table, a run-it block and what you would improve next.','Projects',60,'',{week:w.n});
@@ -94,9 +95,22 @@ function buildProgrammePlan(){
  }
  return out;
 }
+const JOB_STATUSES=['Pending','Applied','Shortlisted','Interview','Rejected'],JOB_FITS=['Strong','Possible','Stretch','Not suitable'];
+const str=(v,n=300)=>String(v==null?'':v).slice(0,n);
+const isoOrEmpty=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):'';
+const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'||u.protocol==='http:'?u.href:''}catch{return''}};
+function cleanJob(j){return {id:str(j.id||uid('job'),60),role:str(j.role,160),company:str(j.company,160),location:str(j.location,120),fit:JOB_FITS.includes(j.fit)?j.fit:'Possible',status:JOB_STATUSES.includes(j.status)?j.status:'Pending',dateApplied:isoOrEmpty(j.dateApplied),followUp:isoOrEmpty(j.followUp),contact:str(j.contact,160),resume:str(j.resume,80),url:safeUrl(j.url),next:str(j.next,600)}}
+function validateBackup(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('This file is not a Momentum backup.');
+ if(!Array.isArray(raw.tasks)||raw.tasks.length>6000||!raw.tasks.every(t=>t&&typeof t==='object'))throw Error('The task list in this backup is not valid.');
+ if(raw.jobs!==undefined&&(!Array.isArray(raw.jobs)||raw.jobs.length>3000||!raw.jobs.every(j=>j&&typeof j==='object')))throw Error('The job list in this backup is not valid.');
+ if(raw.checkins!==undefined&&!Array.isArray(raw.checkins))throw Error('The check-ins in this backup are not valid.');
+ return raw;
+}
 function normalizeState(raw){
  const s={...structuredClone(defaults),...(raw&&typeof raw==='object'?raw:{})};
  ['tasks','jobs','reflections','learning','topics','prs','missed','checkins'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=structuredClone(defaults[k])});
+ if(!s.track||typeof s.track!=='object')s.track={};['academy','n8n'].forEach(k=>{if(!s.track[k]||typeof s.track[k]!=='object'||Array.isArray(s.track[k]))s.track[k]={}});
  if(!s.learnHarness||typeof s.learnHarness!=='object')s.learnHarness=structuredClone(defaults.learnHarness);
  ['sessions','concepts','chains'].forEach(k=>{if(!Array.isArray(s.learnHarness[k]))s.learnHarness[k]=[]});
  s.tasks=s.tasks.map(t=>({...t,id:String(t.id||uid('task')),date:t.date||START,time:String(t.time||''),title:String(t.title||'Untitled task'),description:String(t.description||''),category:String(t.category||'Planning'),done:Boolean(t.done)}));
@@ -107,7 +121,7 @@ function normalizeState(raw){
   buildProgrammePlan().forEach(t=>{if(doneIds.has(t.id))t.done=true;s.tasks.push(t)});
   s.learning=[];s.topics=structuredClone(defaults.topics);s.planVersion=PLAN_VERSION;
  }
- s.jobs=s.jobs.map(j=>({...j,id:j.id||uid('job')}));
+ s.jobs=s.jobs.filter(j=>j&&typeof j==='object').map(cleanJob);
  return s;
 }
 function loadState(){try{return normalizeState(JSON.parse(localStorage.getItem('momentum-data')||'{}'))}catch{return normalizeState(structuredClone(defaults))}}
@@ -164,7 +178,7 @@ function renderHome(){
  set('heroCode',code.map((l,i)=>'<div class="code-line"><span class="ln">'+(i+1)+'</span><span class="lc">'+esc(l)+'</span></div>').join(''));
  set('heroOut','<div class="out-cmd">$ python this_week.py</div><div>Week '+w+' of 8 · '+ld+'/5 lessons done</div><div class="'+(shipped?'out-ok':'out-warn')+'">Sunday gate: '+(shipped?'passed':'open')+'</div>');
  $('heroCaption').textContent='Your real week, from your own progress. Tick lessons off and this panel updates.';
- $('pathCount').textContent=done+' of '+total+' lessons complete';
+ $('pathCount').textContent=done+' of '+total+' daily lessons complete';
  $('pathBar').style.width=(total?done/total*100:0)+'%';
  let out='';
  roadmap.forEach((r,i)=>{
@@ -189,6 +203,7 @@ function renderWeek(){
  const ls=weekLessons(n),ld=ls.filter(t=>t.done).length,td=todayISO();
  $('weekEyebrow').textContent='Week '+n+' of 8 · '+r[1];
  $('weekTitle').textContent=c.theme;
+ set('weekLane',weekLane(n));
  $('weekShip').innerHTML='<b>Ship by Sunday:</b> '+esc(plain(c.ship));
  $('weekMeta').innerHTML='<span><b>Interview prep</b>'+esc(c.interviewPrep)+'</span><span><b>Open source</b>'+esc(c.oss)+'</span><span><b>Progress</b>'+ld+' of 5 lessons</span>'+(c.math?'<span><b>Note</b>'+esc(c.math)+'</span>':'');
  $('weekPrev').hidden=n===1;$('weekPrev').href='#/week/'+(n-1);$('weekNext').hidden=n===8;$('weekNext').href='#/week/'+(n+1);
@@ -207,19 +222,21 @@ function renderWeek(){
 }
 
 // ---- Job tracker ----
+const dueJobs=()=>state.jobs.filter(j=>j.followUp&&j.followUp<=todayISO()&&j.status!=='Rejected').sort((a,b)=>a.followUp.localeCompare(b.followUp));
 function jobMatches(j){const q=jobQuery.trim().toLowerCase();return !q||[j.role,j.company,j.location,j.status,j.next].join(' ').toLowerCase().includes(q)}
 function renderJobs(){
  const statuses=['Pending','Applied','Shortlisted','Interview','Rejected'];
- set('jobStats',[['SAVED',state.jobs.length],['APPLIED',state.jobs.filter(j=>j.status==='Applied').length],['INTERVIEWING',state.jobs.filter(j=>j.status==='Shortlisted'||j.status==='Interview').length],['PENDING',state.jobs.filter(j=>j.status==='Pending').length]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join(''));
+ set('jobStats',[['SAVED',state.jobs.length],['APPLIED',state.jobs.filter(j=>j.status==='Applied').length],['INTERVIEWING',state.jobs.filter(j=>j.status==='Shortlisted'||j.status==='Interview').length],['FOLLOW-UPS DUE',dueJobs().length]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join(''));
  const list=state.jobs.filter(jobMatches);
  const sel=j=>'<select data-job-status="'+esc(j.id)+'" aria-label="Status for '+esc(j.role)+'">'+statuses.map(s=>'<option value="'+s+'" '+(j.status===s?'selected':'')+'>'+(s==='Pending'?'Saved':s)+'</option>').join('')+'</select>';
  const acts=j=>'<button class="icon-text" data-edit-job="'+esc(j.id)+'">Edit</button><button class="icon-text danger" data-delete-job="'+esc(j.id)+'">Delete</button>';
- const meta=j=>esc(j.company)+(j.dateApplied?' · applied '+esc(shortDate(j.dateApplied)):'');
+ const meta=j=>esc(j.company)+(j.dateApplied?' · applied '+esc(shortDate(j.dateApplied)):'')+(j.contact?' · '+esc(j.contact):'');
+ const fu=j=>j.followUp?'<span class="fu'+(j.followUp<=todayISO()&&j.status!=='Rejected'?' due':'')+'">Follow up '+esc(shortDate(j.followUp))+'</span> ':'';
  $('jobTable').hidden=jobView!=='table';$('jobBoard').hidden=jobView!=='board';
  document.querySelectorAll('[data-job-view]').forEach(b=>{b.classList.toggle('active',b.dataset.jobView===jobView);b.setAttribute('aria-pressed',String(b.dataset.jobView===jobView))});
- set('jobRows',list.map(j=>'<tr><td data-label="Role"><strong>'+esc(j.role)+'</strong><br><span class="muted">'+meta(j)+'</span></td><td data-label="Location">'+esc(j.location||'—')+'</td><td data-label="Fit">'+esc(j.fit||'To assess')+'</td><td data-label="Status">'+sel(j)+'</td><td data-label="Next step">'+(j.next?esc(j.next)+'<br>':'')+(j.url?'<a class="t-link" target="_blank" rel="noreferrer" href="'+esc(j.url)+'">Original link ↗</a>':(j.next?'':'—'))+'</td><td class="row-actions">'+acts(j)+'</td></tr>').join('')||'<tr><td colspan="6" class="muted empty">'+(state.jobs.length?'No matches.':'No opportunities yet. Add a verified opening when you find one.')+'</td></tr>');
+ set('jobRows',list.map(j=>'<tr><td data-label="Role"><strong>'+esc(j.role)+'</strong><br><span class="muted">'+meta(j)+'</span></td><td data-label="Location">'+esc(j.location||'—')+'</td><td data-label="Fit">'+esc(j.fit||'To assess')+'</td><td data-label="Status">'+sel(j)+'</td><td data-label="Next step">'+fu(j)+(j.next?esc(j.next)+'<br>':'')+(j.resume?'<span class="muted tiny">Resume: '+esc(j.resume)+'</span><br>':'')+(j.url?'<a class="t-link" target="_blank" rel="noreferrer" href="'+esc(j.url)+'">Original link ↗</a>':(j.next?'':'—'))+'</td><td class="row-actions">'+acts(j)+'</td></tr>').join('')||'<tr><td colspan="6" class="muted empty">'+(state.jobs.length?'No matches.':'No opportunities yet. Add a verified opening when you find one.')+'</td></tr>');
  const cols=[['Pending','Saved'],['Applied','Applied'],['Interview','Interviewing'],['Rejected','Rejected']];
- set('jobBoard',cols.map(([s,title])=>{const cards=list.filter(j=>s==='Interview'?['Shortlisted','Interview'].includes(j.status):j.status===s);return '<section class="kanban-col"><header><strong>'+title+'</strong><span>'+cards.length+'</span></header>'+cards.map(j=>'<article class="kanban-card"><strong>'+esc(j.role)+'</strong><small>'+meta(j)+(j.location?' · '+esc(j.location):'')+'</small>'+sel(j)+'<div class="row-actions">'+acts(j)+'</div></article>').join('')+'</section>'}).join(''));
+ set('jobBoard',cols.map(([s,title])=>{const cards=list.filter(j=>s==='Interview'?['Shortlisted','Interview'].includes(j.status):j.status===s);return '<section class="kanban-col"><header><strong>'+title+'</strong><span>'+cards.length+'</span></header>'+cards.map(j=>'<article class="kanban-card"><strong>'+esc(j.role)+'</strong><small>'+meta(j)+(j.location?' · '+esc(j.location):'')+'</small>'+fu(j)+sel(j)+'<div class="row-actions">'+acts(j)+'</div></article>').join('')+'</section>'}).join(''));
 }
 
 // ---- LearnHarness ----
@@ -268,8 +285,8 @@ function readCheckin(){
 }
 
 // ---- Rendering and routing ----
-function renderAll(){renderHome();renderWeek();renderJobs();renderLearnHarness();renderCheckin()}
-const ROUTES=['jobs','learnharness','checkin','data'];
+function renderAll(){renderHome();renderWeek();renderTrack();renderJobs();renderLearnHarness();renderCheckin()}
+const ROUTES=['track','jobs','learnharness','checkin','data'];
 function route(scroll){
  const parts=location.hash.replace(/^#\/?/,'').split('/'),p=parts[0];
  let name='home';
@@ -278,7 +295,7 @@ function route(scroll){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  const navKey=name==='week'?'home':name;
  document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===navKey;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- const titles={home:'AI/ML engineer roadmap',week:'Week '+weekView,jobs:'Job tracker',learnharness:'LearnHarness',checkin:'Weekly check-in',data:'Backup and reset'};
+ const titles={home:'AI/ML engineer roadmap',week:'Week '+weekView,track:'Claude Academy and n8n',jobs:'Job tracker',learnharness:'LearnHarness',checkin:'Weekly check-in',data:'Backup and reset'};
  document.title=titles[name]+' · Momentum';
  renderAll();
  if(scroll)window.scrollTo(0,0);
@@ -289,8 +306,8 @@ window.addEventListener('hashchange',()=>route(true));
 function openDialog(title,fields,handler){const d=$('itemDialog'),f=$('dialogFields');$('dialogTitle').textContent=title;f.innerHTML=fields;d.showModal();$('dialogSave').onclick=e=>{e.preventDefault();const values={};f.querySelectorAll('[name]').forEach(x=>values[x.name]=x.value);if(handler(values)){d.close();save()}}}
 const CATS=['Planning','Course','Projects','Coding','Aptitude','Interview','Open source','Career','Review','Practice'];
 function taskFields(t){return '<div class="field"><label>Task name</label><input name="title" value="'+esc(t.title||'')+'" required maxlength="100"></div><div class="field"><label>Date</label><input name="date" type="date" value="'+esc(t.date||today())+'" required></div><div class="field"><label>Minutes</label><input name="minutes" type="number" min="5" max="480" step="5" value="'+esc(String(t.minutes||45))+'" required></div><div class="field"><label>What does done look like?</label><textarea name="description" rows="3">'+esc(t.description||'')+'</textarea></div><div class="field"><label>Category</label><select name="category">'+CATS.map(c=>'<option value="'+c+'" '+((t.category||'Planning')===c?'selected':'')+'>'+catLabel(c)+'</option>').join('')+'</select></div>'}
-const jobFields=j=>'<div class="field"><label>Job title</label><input name="role" value="'+esc(j.role||'')+'" required></div><div class="field"><label>Company</label><input name="company" value="'+esc(j.company||'')+'" required></div><div class="field"><label>Location</label><input name="location" value="'+esc(j.location||'')+'"></div><div class="field"><label>Fit</label><select name="fit">'+['Strong','Possible','Stretch','Not suitable'].map(x=>'<option '+((j.fit||'Possible')===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="field"><label>Status</label><select name="status">'+[['Pending','Saved'],['Applied','Applied'],['Shortlisted','Shortlisted'],['Interview','Interview'],['Rejected','Rejected']].map(x=>'<option value="'+x[0]+'" '+((j.status||'Pending')===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></div><div class="field"><label>Date applied</label><input name="dateApplied" type="date" value="'+esc(j.dateApplied||'')+'"></div><div class="field"><label>Original link</label><input name="url" type="url" value="'+esc(j.url||'')+'"></div><div class="field"><label>Next step</label><textarea name="next" rows="2">'+esc(j.next||'')+'</textarea></div>';
-function stampApplied(j){if(j.status==='Applied'&&!j.dateApplied)j.dateApplied=todayISO()}
+const jobFields=j=>'<div class="field"><label>Job title</label><input name="role" value="'+esc(j.role||'')+'" required></div><div class="field"><label>Company</label><input name="company" value="'+esc(j.company||'')+'" required></div><div class="field"><label>Location</label><input name="location" value="'+esc(j.location||'')+'"></div><div class="field"><label>Fit</label><select name="fit">'+['Strong','Possible','Stretch','Not suitable'].map(x=>'<option '+((j.fit||'Possible')===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="field"><label>Status</label><select name="status">'+[['Pending','Saved'],['Applied','Applied'],['Shortlisted','Shortlisted'],['Interview','Interview'],['Rejected','Rejected']].map(x=>'<option value="'+x[0]+'" '+((j.status||'Pending')===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></div><div class="field"><label>Date applied</label><input name="dateApplied" type="date" value="'+esc(j.dateApplied||'')+'"></div><div class="field"><label>Original link</label><input name="url" type="url" value="'+esc(j.url||'')+'"></div><div class="field"><label>Follow up on</label><input name="followUp" type="date" value="'+esc(j.followUp||'')+'"></div><div class="field"><label>Contact</label><input name="contact" value="'+esc(j.contact||'')+'" placeholder="Recruiter or referrer"></div><div class="field"><label>Resume version</label><input name="resume" value="'+esc(j.resume||'')+'" placeholder="e.g. ai-engineer-v3"></div><div class="field wide"><label>Next step</label><textarea name="next" rows="2">'+esc(j.next||'')+'</textarea></div>';
+function stampApplied(j){if(j.status==='Applied'&&!j.dateApplied)j.dateApplied=todayISO();if(j.status==='Applied'&&!j.followUp)j.followUp=addDays(j.dateApplied,7)}
 
 // ---- Events ----
 document.addEventListener('change',e=>{
@@ -307,27 +324,98 @@ document.addEventListener('click',e=>{
   const html=taskFields(t)+'<div class="field"><button type="button" class="btn danger" id="dialogDelete">Delete this task</button></div>';
   openDialog('Edit task',html,v=>{if(!v.title.trim())return false;const moved=v.date!==t.date;Object.assign(t,v,{minutes:clampMin(v.minutes)});if(moved){t.week=weekOf(v.date);t.order=nextOrder(state.tasks.filter(x=>x!==t),v.date)}return true});
   const del=$('dialogDelete');if(del)del.onclick=()=>{if(confirm('Delete “'+t.title+'”?')){state.tasks=state.tasks.filter(x=>x.id!==t.id);$('itemDialog').close();save();toast('Task deleted.')}}}}
- if((el=q('[data-edit-job]'))){const j=state.jobs.find(x=>x.id===el.dataset.editJob);if(j)openDialog('Edit opportunity',jobFields(j),v=>{if(!v.role.trim()||!v.company.trim())return false;Object.assign(j,v);stampApplied(j);return true})}
+ if((el=q('[data-edit-job]'))){const j=state.jobs.find(x=>x.id===el.dataset.editJob);if(j)openDialog('Edit opportunity',jobFields(j),v=>{if(!v.role.trim()||!v.company.trim())return false;Object.assign(j,cleanJob({...j,...v}));stampApplied(j);return true})}
  if((el=q('[data-delete-job]'))){const j=state.jobs.find(x=>x.id===el.dataset.deleteJob);if(j&&confirm('Delete this opportunity?')){state.jobs=state.jobs.filter(x=>x.id!==j.id);save()}}
  if((el=q('[data-job-view]'))){jobView=el.dataset.jobView;renderJobs()}
- if((el=q('[data-size]'))){setSize(el.dataset.size)}
+ if((el=q('button[data-size]'))){setSize(el.dataset.size)}
 });
-$('addJobBtn').onclick=()=>openDialog('Add opportunity',jobFields({}),v=>{if(!v.role.trim()||!v.company.trim())return false;const j={id:uid('job'),...v};stampApplied(j);state.jobs.push(j);return true});
+$('addJobBtn').onclick=()=>openDialog('Add opportunity',jobFields({}),v=>{if(!v.role.trim()||!v.company.trim())return false;const j=cleanJob({id:uid('job'),...v});stampApplied(j);state.jobs.push(j);return true});
 $('jobSearch').oninput=e=>{jobQuery=e.target.value;renderJobs()};
 $('exportLearningPlan').onclick=exportMomentumLearningPlan;
 $('importLearnHarness').onclick=()=>$('learnHarnessFile').click();
 $('learnHarnessFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{importLearnHarnessBundle(JSON.parse(await file.text()))}catch(err){toast(err.message||'Could not import LearnHarness progress.')}e.target.value=''};
 $('ciWeek').onchange=e=>{reviewWeek=Number(e.target.value);renderCheckin()};
-$('saveCheckin').onclick=()=>{const c=readCheckin();if(!c)return;const i=state.checkins.findIndex(x=>x.week===c.week);if(i>=0)state.checkins[i]=c;else state.checkins.push(c);save();toast('Week '+c.week+' check-in saved.')};
+$('saveCheckin').onclick=()=>{const c=readCheckin();if(!c)return;const i=state.checkins.findIndex(x=>x.week===c.week);if(i>=0)state.checkins[i]=c;else state.checkins.push(c);save();toast('Week '+c.week+' check-in saved.');if(hookUrl())sendHook({event:'checkin',...c}).then(ok=>toast(ok?'Week '+c.week+' saved and sent to your n8n webhook.':'Saved here, but the n8n webhook call failed.'))};
 $('copyCheckin').onclick=()=>{const c=readCheckin();if(c)copyText(checkinText(c),'Check-in copied. Paste it into your Sunday chat.')};
-$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='momentum-backup-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);try{localStorage.setItem('momentum-last-export',todayISO())}catch{}paintBackup();toast('Backup exported.')};
-$('importData').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const raw=JSON.parse(await file.text());if(!raw||typeof raw!=='object'||!Array.isArray(raw.tasks))throw Error('Invalid backup');state=normalizeState(raw);save();toast('Backup restored on this device.')}catch{toast('Backup is invalid. Your current data was kept.')}e.target.value=''};
+function exportBackup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='momentum-backup-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);try{localStorage.setItem('momentum-last-export',todayISO())}catch{}paintBackup();checkBanner();toast('Backup exported.')}
+$('exportData').onclick=exportBackup;
+$('importData').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>5e6)throw Error('This file is too large to be a Momentum backup.');const raw=validateBackup(JSON.parse(await file.text()));state=normalizeState(raw);save();toast('Backup restored on this device.')}catch(err){toast((err&&err.message?err.message+' ':'')+'Your current data was kept.')}e.target.value=''};
 $('resetData').onclick=()=>{const c=prompt('This permanently resets local progress. Type RESET to continue:');if(c==='RESET'){state=normalizeState(structuredClone(defaults));save();toast('Local progress reset.')}else if(c!==null)toast('Reset cancelled. Type RESET exactly to confirm.')};
 function paintBackup(){let d='never';try{d=localStorage.getItem('momentum-last-export')||'never'}catch{}$('backupReminder').textContent='Last backup: '+d+'. Export one before switching devices.'}
 
+
+// ---- Skills track (Claude Academy + n8n) ----
+const fmtH=h=>h<1?Math.round(h*60)+' min':(Math.round(h*10)/10)+' h';
+const wkLabel=ws=>ws.length?(ws.length>1&&ws[ws.length-1]-ws[0]===ws.length-1?'Weeks '+ws[0]+'–'+ws[ws.length-1]:'Week'+(ws.length>1?'s ':' ')+ws.join(', ')):'After week 8';
+function renderTrack(){
+ if(!$('trackAcademy'))return;
+ const ad=state.track.academy,nd=state.track.n8n;
+ const aDone=ACADEMY.filter(a=>ad[a.id]).length,nDone=N8N_STAGES.filter(x=>nd[x.n]).length;
+ const left=ACADEMY.filter(a=>!ad[a.id]).reduce((t,a)=>t+a.h,0)+N8N_STAGES.filter(x=>!nd[x.n]).reduce((t,x)=>t+x.h,0);
+ set('trackStats',[['ACADEMY COURSES',aDone+' of '+ACADEMY.length],['N8N STAGES',nDone+' of '+N8N_STAGES.length],['HOURS LEFT',fmtH(left)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join(''));
+ set('trackAcademy',ACADEMY.map(a=>'<div class="lesson-row track-row'+(ad[a.id]?' is-complete':'')+'"><span class="lesson-n"><input class="task-check" type="checkbox" data-track="academy" data-id="'+esc(a.id)+'" '+(ad[a.id]?'checked':'')+' aria-label="Mark '+esc(a.t)+' complete"><small>'+wkLabel(a.weeks)+'</small></span><span class="lesson-main"><strong>'+esc(a.t)+'</strong><span>'+esc(a.why)+'</span></span><span class="lesson-meta"><span class="count">'+fmtH(a.h)+'</span><a class="open" target="_blank" rel="noreferrer" href="'+esc(a.u)+'" title="'+(a.c?'Confirmed by a web search':'Opens the Academy catalogue; find the course there')+'">'+(a.c?'Open ↗':'Catalogue ↗')+'</a></span></div>').join(''));
+ set('trackN8n',N8N_STAGES.map(x=>'<div class="lesson-row track-row'+(nd[x.n]?' is-complete':'')+'"><span class="lesson-n"><input class="task-check" type="checkbox" data-track="n8n" data-id="'+x.n+'" '+(nd[x.n]?'checked':'')+' aria-label="Mark n8n stage '+x.n+' complete"><small>'+wkLabel(x.weeks)+'</small></span><span class="lesson-main"><strong>Stage '+x.n+': '+esc(x.t)+'</strong><span>Build: '+esc(x.build)+'</span></span><span class="lesson-meta"><span class="count">'+fmtH(x.h)+'</span><a class="open" target="_blank" rel="noreferrer" href="'+N8N_DOCS+'">Docs ↗</a></span></div>').join(''));
+}
+function weekLane(n){
+ const a=ACADEMY.filter(x=>x.weeks.includes(n)),k=N8N_STAGES.filter(x=>x.weeks.includes(n));
+ if(!a.length&&!k.length)return '';
+ const li=[...a.map(x=>'<li><b>Academy</b> '+esc(x.t)+' <span class="muted">('+fmtH(x.h)+(x.weeks.length>1?' in total, spread over '+wkLabel(x.weeks).toLowerCase():'')+')</span></li>'),...k.map(x=>'<li><b>n8n</b> Stage '+x.n+': '+esc(x.build)+'</li>')];
+ return '<aside class="lane"><div><p class="eyebrow">Side lane this week</p><ul>'+li.join('')+'</ul><p class="muted tiny">Swap these for one Build block. Do not add hours'+(n>=6?'; weeks 6 to 8 are already over 32 hours, so keep it to one light workflow':'')+'. <a href="#/track">See the whole lane</a></p></div></aside>';
+}
+
+// ---- Backup banner ----
+function hasProgress(){return state.jobs.length>0||state.checkins.length>0||state.tasks.some(t=>t.done)||state.reflections.length>0}
+function checkBanner(){
+ const el=$('backupBanner');if(!el)return;
+ let last='',dismissed=false;try{last=localStorage.getItem('momentum-last-export')||'';dismissed=sessionStorage.getItem('momentum-banner-off')==='1'}catch{}
+ const age=last?Math.floor((new Date(todayISO()+'T12:00:00')-new Date(last+'T12:00:00'))/864e5):null;
+ const need=hasProgress()&&(age===null||age>=7)&&!dismissed;
+ el.hidden=!need;
+ if(need)$('backupBannerText').textContent=age===null?'Your progress lives only in this browser and has never been backed up.':'Your last backup was '+age+' days ago. Progress lives only in this browser.';
+}
+$('bannerBackup').onclick=exportBackup;
+$('bannerDismiss').onclick=()=>{try{sessionStorage.setItem('momentum-banner-off','1')}catch{}checkBanner()};
+
+// ---- Job CSV ----
+const CSV_COLS=['role','company','location','fit','status','dateApplied','followUp','contact','resume','url','next'];
+const csvCell=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function jobsToCsv(){return [CSV_COLS.join(','),...state.jobs.map(j=>CSV_COLS.map(c=>csvCell(j[c])).join(','))].join('\r\n')}
+function parseCsv(text){
+ const rows=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+  else if(ch==='"')q=true;
+  else if(ch===','){row.push(cell);cell=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell='';rows.push(row);row=[]}
+  else cell+=ch}
+ if(cell!==''||row.length){row.push(cell);rows.push(row)}
+ return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+function importJobsCsv(text){
+ const rows=parseCsv(text.replace(/^\uFEFF/,''));if(rows.length<2)throw Error('The CSV has no rows.');
+ const head=rows[0].map(h=>h.trim().toLowerCase()),idx=c=>head.indexOf(c.toLowerCase());
+ if(idx('role')<0||idx('company')<0)throw Error('The CSV needs "role" and "company" columns.');
+ const key=j=>[j.role,j.company,j.url].join('|').toLowerCase();const seen=new Set(state.jobs.map(key));let added=0,skipped=0;
+ rows.slice(1,2001).forEach(r=>{const o={};CSV_COLS.forEach(c=>{const i=idx(c);o[c]=i>=0?String(r[i]||'').replace(/^'(?=[=+\-@])/,'').trim():''});
+  if(!o.role||!o.company){skipped++;return}
+  const j=cleanJob({...o,id:uid('job')});if(seen.has(key(j))){skipped++;return}seen.add(key(j));state.jobs.push(j);added++});
+ save();return {added,skipped};
+}
+$('jobCsvExport').onclick=()=>{if(!state.jobs.length){toast('No opportunities to export yet.');return}const blob=new Blob([jobsToCsv()],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='momentum-jobs-'+todayISO()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('jobCsvImportBtn').onclick=()=>$('jobCsvFile').click();
+$('jobCsvFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error('That file is too large.');const r=importJobsCsv(await f.text());toast(r.added+' added, '+r.skipped+' skipped (duplicates or missing role/company).')}catch(err){toast(err.message||'Could not read that CSV.')}e.target.value=''};
+
+// ---- n8n webhook ----
+const hookUrl=()=>{try{return localStorage.getItem('momentum-webhook')||''}catch{return''}};
+async function sendHook(payload){const u=hookUrl();if(!u)return null;try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});return r.ok}catch{return false}}
+$('webhookUrl').value=hookUrl();
+$('saveWebhook').onclick=()=>{const v=$('webhookUrl').value.trim();if(v&&!safeUrl(v)){toast('Enter a full URL starting with https://');return}try{if(v)localStorage.setItem('momentum-webhook',safeUrl(v));else localStorage.removeItem('momentum-webhook')}catch{}toast(v?'Webhook saved in this browser.':'Webhook removed.')};
+$('testWebhook').onclick=async()=>{if(!hookUrl()){toast('Save a webhook URL first.');return}const ok=await sendHook({event:'test',sentAt:new Date().toISOString()});toast(ok?'Test sent. Check your n8n executions.':'The request failed. Check the URL and the CORS option on the Webhook node.')};
+document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-track]');if(t){const k=t.dataset.track,id=t.dataset.id;if(t.checked)state.track[k][id]=true;else delete state.track[k][id];save()}});
+
 // ---- Theme and text size ----
-function setSize(s){if(!['sm','md','lg'].includes(s))s='md';document.documentElement.dataset.size=s;try{localStorage.setItem('momentum-size',s)}catch{}document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===s)))}
+function setSize(s){if(!['sm','md','lg'].includes(s))s='md';document.documentElement.dataset.size=s;try{localStorage.setItem('momentum-size',s)}catch{}document.querySelectorAll('button[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===s)))}
 $('themeToggle').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('momentum-theme',r.dataset.theme)}catch{}};
 let savedSize='md';try{savedSize=localStorage.getItem('momentum-size')||'md'}catch{}
-setSize(savedSize);paintBackup();
+setSize(savedSize);paintBackup();checkBanner();
 route(false);

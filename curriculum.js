@@ -211,3 +211,27 @@ const KICKOFF = [
  ['Read the plan and set up Week 1','Planning',30,'Skim the ground rules and the Week 1 page in this app.']
 ];
 const GROUND_RULES = ['AI/ML only. Python is the only language.','One commit every day.','A Sunday gate: every week ends with something shipped.','Math just in time, never in advance.','Teach each topic back in 90 seconds.','32 hours a week: Learn 80, Build 100, Aptitude 30, Interview 30 each weekday.'];
+
+/* Side lane: free Claude Academy courses and an n8n automation track. Hours come from the Academy course cards; links marked c:1 were seen in a web search, the rest point at the course catalogue. */
+const ACADEMY_HOME='https://anthropic.skilljar.com/';
+const ACADEMY=[
+ {id:'cc101',t:'Claude Code 101',why:'Daily build workflow',weeks:[1,2],h:1.5,u:ACADEMY_HOME},
+ {id:'cca',t:'Claude Code in Action',why:'Hooks, headless runs, scheduled routines, GitHub review',weeks:[3],h:1,u:'https://anthropic.skilljar.com/claude-code-in-action',c:1},
+ {id:'mcp',t:'Introduction to Model Context Protocol',why:'Connect tools to Claude; n8n can act as an MCP client',weeks:[3],h:1,u:ACADEMY_HOME},
+ {id:'api',t:'Building with the Claude API',why:'Core of your LLM projects (long: 67 lessons)',weeks:[3,4],h:9,u:ACADEMY_HOME},
+ {id:'tool',t:'Tool use with the Messages API',why:'How agents call tools',weeks:[4],h:1.5,u:ACADEMY_HOME},
+ {id:'evals',t:'Introduction to evals',why:'Pairs with the Ragas and evaluation work',weeks:[5],h:1,u:ACADEMY_HOME},
+ {id:'skills',t:'Introduction to agent skills',why:'Reusable automation',weeks:[],h:1,u:ACADEMY_HOME},
+ {id:'sub',t:'Introduction to subagents',why:'Split big jobs across agents',weeks:[],h:0.75,u:ACADEMY_HOME},
+ {id:'mcp2',t:'Model Context Protocol: Advanced topics',why:'Production MCP servers',weeks:[],h:1.5,u:ACADEMY_HOME}
+];
+const N8N_DOCS='https://docs.n8n.io/';
+const N8N_STAGES=[
+ {n:1,t:'Triggers, nodes, expressions, credentials',build:'A webhook receives a Momentum check-in and writes it to a Google Sheet.',h:3,weeks:[3]},
+ {n:2,t:'HTTP requests, JSON, error branches, retries',build:'A daily job-board fetch with de-duplication.',h:4,weeks:[4]},
+ {n:3,t:'An LLM node with a structured prompt',build:'Claude scores each job against your roles and cities and returns JSON.',h:4,weeks:[4]},
+ {n:4,t:'AI Agent node with tools and memory',build:'An agent drafts a tailored follow-up email for a job you mark as applied (you approve before anything is sent).',h:5,weeks:[5]},
+ {n:5,t:'MCP client and server nodes',build:'Expose your job tracker to Claude as a tool.',h:4,weeks:[6,7,8]},
+ {n:6,t:'Evaluation and guardrails',build:'A test set of 20 jobs, track false positives, and a human approval step before any email goes out.',h:4,weeks:[6,7,8]},
+ {n:7,t:'Deploy and monitor',build:'Self-host on a small VPS and send error alerts to Telegram.',h:4,weeks:[]}
+];
