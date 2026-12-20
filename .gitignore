@@ -4,3 +4,7 @@
 !.env.example
 .vercel
 node_modules
+
+node_modules
+link-report.md
+tests/.*

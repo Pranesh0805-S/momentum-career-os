@@ -6,9 +6,20 @@ A responsive, local-first dashboard for an eight-week AI/ML engineer roadmap: le
 
 - A week-by-week course site for the 8-week AI/ML roadmap: one page per week, a day card for every day with free lessons, the build step, tasks and interview questions
 - No login, no accounts, no user list. Progress stays in your browser (`localStorage`)
-- Job tracker: table or board, search, status, fit, date applied, original URL
+- Job tracker: table or board, search, status, fit, date applied, follow-up date (with a "follow-ups due" count), contact, resume version, CSV import and export
+- Skills page: Claude Academy courses and a seven-stage n8n automation path, also shown as a side lane on the relevant week pages
 - LearnHarness page: teach prompt per lesson and live sync through the Momentum Learning Bridge plugin
-- Weekly check-in, text-size control, light and dark theme, JSON backup and restore (footer link)
+- Weekly check-in (optionally sent to an n8n webhook), text-size control, light and dark theme
+- Backup: JSON export and a validated import, plus a banner when your last backup is 7 or more days old
+
+## Tests
+
+```
+npm install
+npx playwright install chromium
+npm test            # smoke test and axe accessibility check (also runs in GitHub Actions)
+npm run links       # opens every link in curriculum.js (also runs weekly in GitHub Actions)
+```
 
 ## Run locally
 

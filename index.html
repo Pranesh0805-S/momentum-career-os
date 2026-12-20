@@ -20,21 +20,26 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <noscript><div class="banner">Momentum needs JavaScript to show the course, your progress and the job tracker. Please enable it for this site.</div></noscript>
   <header class="site-header">
     <div class="bar">
       <a class="logo" href="#/" aria-label="Momentum home"><span class="logo-mark">&gt;_</span> momentum</a>
       <nav class="main-nav" aria-label="Main">
         <a data-nav="home" href="#/">Course</a>
+        <a data-nav="track" href="#/track">Skills</a>
         <a data-nav="learnharness" href="#/learnharness">LearnHarness</a>
         <a data-nav="jobs" href="#/jobs">Job tracker</a>
         <a data-nav="checkin" href="#/checkin">Check-in</a>
       </nav>
       <div class="tools">
         <div class="size-ctl" role="group" aria-label="Text size"><button data-size="sm" aria-label="Smaller text">A−</button><button data-size="md" aria-label="Default text size">A</button><button data-size="lg" aria-label="Larger text">A+</button></div>
-        <button class="theme-btn" id="themeToggle" aria-label="Switch between light and dark theme">◐</button>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch between light and dark theme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
       </div>
     </div>
   </header>
+
+  <div class="banner" id="backupBanner" role="status" hidden><span id="backupBannerText"></span><span class="banner-actions"><button class="btn primary" id="bannerBackup" type="button">Back up now</button><button class="btn ghost" id="bannerDismiss" type="button">Later</button></span></div>
+  <div class="banner" id="updateBanner" role="status" hidden><span>A new version of Momentum is ready.</span><span class="banner-actions"><button class="btn primary" id="updateReload" type="button">Reload</button></span></div>
 
   <main id="main" tabindex="-1">
     <!-- HOME -->
@@ -86,7 +91,8 @@
     <section class="view" id="view-week">
       <div class="wrap">
         <a class="back" href="#/">← All weeks</a>
-        <header class="page-head"><p class="eyebrow" id="weekEyebrow"></p><h1 id="weekTitle"></h1><p class="lede" id="weekShip"></p><div class="meta-row" id="weekMeta"></div></header>
+        <header class="page-head"><p class="eyebrow" id="weekEyebrow"></p><h1 id="weekTitle"></h1><p class="lede" id="weekShip"></p><div class="meta-row" id="weekMeta"></div>
+        <div id="weekLane"></div></header>
         <div class="week-nav"><a class="btn" id="weekPrev" href="#/week/1">← Previous week</a><a class="btn" id="weekNext" href="#/week/2">Next week →</a></div>
         <div class="day-list" id="weekDays"></div>
         <p class="muted tiny note">The weekly themes come from your roadmap document. The day-by-day split and the links were added when this site was built. Links marked ✓ were confirmed by a web search; the others are official pages, so check each one still opens.</p>
@@ -99,7 +105,7 @@
         <header class="page-head row"><div><p class="eyebrow">Targeted applications</p><h1>Job tracker</h1><p class="lede">Aim at AI Engineer, GenAI and LLM roles. Keep the original link and the next step current.</p></div><button class="btn primary big" id="addJobBtn">Add opportunity</button></header>
         <div class="stats" id="jobStats"></div>
         <div class="card flush">
-          <div class="toolbar"><input id="jobSearch" type="search" placeholder="Search role, company, city" aria-label="Search opportunities"><div class="seg" role="group" aria-label="View"><button data-job-view="table" class="active">Table</button><button data-job-view="board">Board</button></div></div>
+          <div class="toolbar"><input id="jobSearch" type="search" placeholder="Search role, company, city" aria-label="Search opportunities"><div class="seg" role="group" aria-label="View"><button data-job-view="table" class="active">Table</button><button data-job-view="board">Board</button></div><div class="btn-row tight"><button class="btn" id="jobCsvExport" type="button">Export CSV</button><button class="btn" id="jobCsvImportBtn" type="button">Import CSV</button><input type="file" id="jobCsvFile" accept=".csv,text/csv" hidden></div></div>
           <div class="table-wrap" id="jobTable"><table><thead><tr><th>Role / company</th><th>Location</th><th>Fit</th><th>Status</th><th>Next step</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="jobRows"></tbody></table></div>
           <div class="board" id="jobBoard" hidden></div>
         </div>
@@ -111,6 +117,16 @@
           </div>
           <p class="muted tiny">Cold message in 4 lines: who you are, one project with a number, one specific thing you liked about their product, and a direct ask for a 15-minute chat or a referral. Track: company, role, date applied, link, status, next step.</p>
         </section>
+      </div>
+    </section>
+
+    <!-- SKILLS TRACK -->
+    <section class="view" id="view-track">
+      <div class="wrap">
+        <header class="page-head"><p class="eyebrow">Side lane</p><h1>Claude Academy and n8n</h1><p class="lede">Free Claude Academy courses and a seven-stage n8n automation path. They replace blocks in your week, they do not add hours. Tick items off as you finish them.</p></header>
+        <div class="stats" id="trackStats"></div>
+        <section class="section"><div class="section-head tight"><div><p class="eyebrow">Claude Academy</p><h2>Courses, in order</h2></div></div><p class="muted tiny">You have already finished Claude 101 and AI Fluency: Framework and foundations. Hours are from the course cards.</p><div class="lesson-list" id="trackAcademy"></div></section>
+        <section class="section"><div class="section-head tight"><div><p class="eyebrow">n8n</p><h2>Automate your own job search</h2></div></div><p class="muted tiny">Start on n8n Cloud, move to self-hosting once you run AI workflows daily. Every workflow that sends an email needs a human approval step.</p><div class="lesson-list" id="trackN8n"></div></section>
       </div>
     </section>
 
@@ -159,6 +175,7 @@
       <div class="wrap narrow">
         <header class="page-head"><p class="eyebrow">Your data, your control</p><h1>Backup and reset</h1><p class="lede">There is no account. Progress lives in this browser, so export a backup before you switch devices.</p></header>
         <section class="card"><p class="muted" id="backupReminder"></p><div class="btn-row"><button class="btn primary" id="exportData">Export backup</button><label class="btn file-btn">Import backup<input type="file" id="importData" accept="application/json" hidden></label></div></section>
+        <section class="card"><h2>n8n webhook (optional)</h2><p class="muted">Paste an n8n webhook URL to send each saved check-in to a workflow. The URL is stored only in this browser. If your browser blocks the request, allow this site in the Webhook node's CORS option.</p><div class="field"><label for="webhookUrl">Webhook URL</label><input id="webhookUrl" type="url" placeholder="https://your-n8n.example/webhook/momentum"></div><div class="btn-row"><button class="btn primary" id="saveWebhook" type="button">Save</button><button class="btn" id="testWebhook" type="button">Send a test</button></div></section>
         <section class="card danger-zone"><h2>Reset local data</h2><p class="muted">Removes your progress, jobs and check-ins from this browser and rebuilds the plan from scratch.</p><button class="btn danger" id="resetData">Reset progress</button></section>
       </div>
     </section>
@@ -171,6 +188,6 @@
   <script src="curriculum.js" defer></script>
   <script src="app.js" defer></script>
   <script src="bridge.js" defer></script>
-  <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+  <script>if('serviceWorker' in navigator&&location.protocol!=='file:'){var had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(had){var b=document.getElementById('updateBanner');if(b)b.hidden=false}had=true});document.getElementById('updateReload').onclick=function(){location.reload()};addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
